@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="U_JadGpIFqtAM_lnYCG3Qy8NzrBAHBzKwK-0doqLZJI">
 <meta name="theme-color" content="#0f1319">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Taxi Bruxelles sur réservation | Transfer Brussels">
@@ -752,6 +753,12 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
 .cookies-btns button{flex:1 1 0;min-width:0;padding:9px 12px;border-radius:9px;font:inherit;font-weight:500;cursor:pointer;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
 .cookies-btns button:focus-visible{outline:3px solid #aecff3;outline-offset:2px}
 @media (max-width:1023px){.cookies{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;padding:14px 14px 16px;gap:10px}.cookies-btns{gap:8px}.cookies-btns button{padding:12px}.cookies:not([hidden])~.wa-flot{display:none}}
+
+.cookies-voile{position:fixed;inset:0;z-index:9998;background:rgba(15,19,25,.55)}
+.cookies-voile[hidden]{display:none}
+.cookies.fenetre{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));border-radius:14px}
+.cookies.eclaire{box-shadow:0 0 0 4px #aecff3,0 14px 40px rgba(15,19,25,.26)}
+.cookies.fenetre button:focus:not(:focus-visible){outline:none}
 .resa .ligne{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s-sm);margin-bottom:var(--s-xs)}
 .resa .fld{margin:0}
 .resa .actions{display:flex;gap:var(--s-xs);align-items:center;flex-wrap:wrap;margin-top:var(--s-xs)}
@@ -1038,7 +1045,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
   <div class="wrap">
     <div class="head reveal">
       <h2>Zones desservies.</h2>
-      <p>Toutes les courses partent de Bruxelles et de sa périphérie. Ces villes sont les plus demandées&nbsp;: le prix se calcule pour n’importe quelle adresse, même si elle ne figure pas ici.</p><p style="margin-top:14px"><b>Pages détaillées&nbsp;:</b> <a href="/taxi-zaventem/">Taxi aéroport Zaventem</a> · <a href="/taxi-charleroi/">Taxi aéroport Charleroi</a> · <a href="/longue-distance/">Taxi longue distance</a> · <a href="/taxi-gare-bruxelles-midi/">Taxi gare de Bruxelles-Midi</a> · <a href="/chauffeur-prive/">Chauffeur privé à l’heure</a></p>
+      <p>Toutes les courses partent de Bruxelles et de sa périphérie. Ces villes sont les plus demandées&nbsp;: le prix se calcule pour n’importe quelle adresse, même si elle ne figure pas ici.</p><p style="margin-top:14px"><b>Pages détaillées&nbsp;:</b> <a href="/taxi-zaventem/">Taxi aéroport Zaventem</a> · <a href="/taxi-charleroi/">Taxi aéroport Charleroi</a> · <a href="/longue-distance/">Taxi longue distance</a> · <a href="/taxi-gare-bruxelles-midi/">Taxi gare de Bruxelles-Midi</a> · <a href="/chauffeur-prive/">Chauffeur privé à l’heure</a> · <a href="/charleroi-airport-to-brussels/">Aéroport de Charleroi → Bruxelles</a></p>
     </div>
 
     <div class="zgrp reveal">
@@ -1163,6 +1170,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
   </div>
 </footer>
 
+<div id="cookies-voile" class="cookies-voile" hidden></div>
 <div id="cookies" class="cookies" role="dialog" aria-modal="true" aria-label="Cookies de mesure" hidden>
   <p><a href="#confidentialite">Cookies de mesure</a></p>
   <div class="cookies-btns"><button type="button" id="ck-non">Refuser</button><button type="button" id="ck-oui">Accepter</button></div>
@@ -2394,6 +2402,21 @@ document.querySelectorAll(".mode").forEach(function (b) {
 (function () {
   var K = "overtime_consent", el = document.getElementById("cookies"); if (!el) return;
   var DUREE = 180 * 864e5, AW = window.__AW_ID__, actif = false;
+  
+  var voile = document.getElementById("cookies-voile"), inertes = [];
+  function fenetre(oui) {
+    if (!voile) return;
+    voile.hidden = !oui; el.classList.toggle("fenetre", oui);
+    if (oui) {
+      Array.prototype.forEach.call(document.body.children, function (n) {
+        
+        if (n === el || n === voile || n.contains(el) || n.tagName === "SCRIPT" || n.inert || n.classList.contains("wa-flot")) return;
+        n.inert = true; inertes.push(n);
+      });
+      var b = document.getElementById("ck-non"); if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
+    } else { inertes.forEach(function (n) { n.inert = false; }); inertes = []; }
+  }
+  if (voile) voile.addEventListener("click", function () { el.classList.add("eclaire"); setTimeout(function () { el.classList.remove("eclaire"); }, 700); });
   function lire() { try { var v = JSON.parse(localStorage.getItem(K) || "null"); if (v && v.t && Date.now() - v.t < DUREE) return v.c; } catch (e) {} return null; }
   window.consentPub = function () { return lire() === "granted"; };
   window.consentChoisi = function () { return lire() !== null; };
@@ -2426,16 +2449,16 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (window.afficherReference) window.afficherReference();
     return retire;
   }
-  function reappliquer() { var c = lire(); appliquer(c || "denied"); el.hidden = !!c; }
+  function reappliquer() { var c = lire(); appliquer(c || "denied"); el.hidden = !!c; if (c) fenetre(false); }
   function choisir(c) {
     try { localStorage.setItem(K, JSON.stringify({ c: c, t: Date.now() })); } catch (e) {}
-    el.hidden = true;
+    el.hidden = true; fenetre(false);
     if (appliquer(c)) { location.reload(); return; }   // retrait sur une page ou la balise tournait : page propre, rien en memoire
     if (c === "granted" && window.refSuivi) window.refSuivi("arrivee");   // accord donne sur la page d'arrivee d'une annonce
   }
   var c0 = lire();
   appliquer(c0 || "denied");   // sans accord valable (jamais donne, refuse, expire) : aucune trace ne reste
-  if (!c0) el.hidden = false;
+  if (!c0) { el.hidden = false; if (!/Instagram|FBAN|FBAV/i.test(navigator.userAgent)) fenetre(true); }
   else if (c0 === "granted" && window.refSuivi) window.refSuivi("arrivee");
   document.getElementById("ck-oui").addEventListener("click", function () { choisir("granted"); });
   document.getElementById("ck-non").addEventListener("click", function () { choisir("denied"); });
