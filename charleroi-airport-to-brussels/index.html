@@ -555,6 +555,8 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
   .two{grid-template-columns:1fr;gap:28px}
   .fg{grid-template-columns:1fr}
   
+  .fg a{padding-block:10px;margin-bottom:0}
+  
 
   
   .bar{flex-wrap:nowrap}
@@ -651,11 +653,14 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
 
 .tel-bar{display:none}
 @media (max-width:1023px){
-  .bar nav .tel-bar{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:#0f63bd;flex:0 0 auto}
-  .tel-bar svg{width:20px;height:20px;fill:#fff;display:block}
-  .bar nav .wa-bar{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:#25D366;flex:0 0 auto}
-  .wa-bar svg{width:22px;height:22px;fill:#fff;display:block}
+  
+  .bar nav .tel-bar{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#0f63bd;flex:0 0 auto}
+  .tel-bar svg{width:22px;height:22px;fill:#fff;display:block}
+  .bar nav .wa-bar{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#25D366;flex:0 0 auto}
+  .wa-bar svg{width:24px;height:24px;fill:#fff;display:block}
 }
+
+.accord-fenetre .bar{z-index:9999}
 @media (prefers-reduced-motion:reduce){ .wa-flot{transition:none} }
 
 
@@ -2419,16 +2424,20 @@ document.querySelectorAll(".mode").forEach(function (b) {
   var K = "overtime_consent", el = document.getElementById("cookies"); if (!el) return;
   var DUREE = 180 * 864e5, AW = window.__AW_ID__, actif = false;
   
-  var voile = document.getElementById("cookies-voile"), inertes = [];
+  var voile = document.getElementById("cookies-voile"), inertes = [], GARDE = document.querySelector("header.bar");
+  
+  function endormir(parent) {
+    Array.prototype.forEach.call(parent.children, function (n) {
+      if (n === el || n === voile || n === GARDE || n.contains(el) || n.tagName === "SCRIPT" || n.inert || n.classList.contains("wa-flot")) return;
+      if (GARDE && n.contains(GARDE)) { endormir(n); return; }
+      n.inert = true; inertes.push(n);
+    });
+  }
   function fenetre(oui) {
     if (!voile) return;
-    voile.hidden = !oui; el.classList.toggle("fenetre", oui);
+    voile.hidden = !oui; el.classList.toggle("fenetre", oui); document.documentElement.classList.toggle("accord-fenetre", oui);
     if (oui) {
-      Array.prototype.forEach.call(document.body.children, function (n) {
-        
-        if (n === el || n === voile || n.contains(el) || n.tagName === "SCRIPT" || n.inert || n.classList.contains("wa-flot")) return;
-        n.inert = true; inertes.push(n);
-      });
+      endormir(document.body);
       var b = document.getElementById("ck-non"); if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
     } else { inertes.forEach(function (n) { n.inert = false; }); inertes = []; }
   }
