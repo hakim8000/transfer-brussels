@@ -81,7 +81,7 @@ var MODE_CONTACT_ACTIF = true;
 window.VUE_CHAUFFEUR = (function () {
   try {
     var v = new URLSearchParams(location.search).get("vue");
-    if (v === "chauffeur-4240") localStorage.setItem("tb_vue", "chauffeur");
+    if (v === "chauffeur-tb") localStorage.setItem("tb_vue", "chauffeur");
     if (v === "client") localStorage.removeItem("tb_vue");
     return localStorage.getItem("tb_vue") === "chauffeur";
   } catch (e) { return false; }
@@ -1005,7 +1005,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
         <h3>Le prix, avant</h3><p>Le montant maximum vous est annoncé avant que vous confirmiez, TVA comprise. Il ne peut pas augmenter en route.</p>
       </div>
       <div class="pillar">
-        <h3>En règle</h3><p>Exploitant autorisé par la Région de Bruxelles-Capitale — licence valable jusqu’en 2030 (vignette 4240), véhicule enregistré.</p>
+        <h3>En règle</h3><p>Exploitant autorisé par la Région de Bruxelles-Capitale — licence valable jusqu’en 2030, véhicule enregistré.</p>
       </div>
       <div class="pillar">
         <h3>Pour les sociétés</h3><p>Facture au nom de votre entreprise, trajets récurrents et interlocuteur unique.</p>

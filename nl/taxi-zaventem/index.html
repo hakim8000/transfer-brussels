@@ -82,7 +82,7 @@ var MODE_CONTACT_ACTIF = true;
 window.VUE_CHAUFFEUR = (function () {
   try {
     var v = new URLSearchParams(location.search).get("vue");
-    if (v === "chauffeur-4240") localStorage.setItem("tb_vue", "chauffeur");
+    if (v === "chauffeur-tb") localStorage.setItem("tb_vue", "chauffeur");
     if (v === "client") localStorage.removeItem("tb_vue");
     return localStorage.getItem("tb_vue") === "chauffeur";
   } catch (e) { return false; }
@@ -1007,7 +1007,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
         <h3>De prijs, vooraf</h3><p>Het maximumbedrag wordt u meegedeeld vóór u bevestigt, incl. btw. Onderweg kan het niet stijgen.</p>
       </div>
       <div class="pillar">
-        <h3>In orde</h3><p>Exploitant vergund door het Brussels Hoofdstedelijk Gewest — vergunning geldig tot 2030 (vignet 4240), geregistreerd voertuig.</p>
+        <h3>In orde</h3><p>Exploitant vergund door het Brussels Hoofdstedelijk Gewest — vergunning geldig tot 2030, geregistreerd voertuig.</p>
       </div>
       <div class="pillar">
         <h3>Voor bedrijven</h3><p>Factuur op naam van uw bedrijf, terugkerende ritten en één vast aanspreekpunt.</p>
