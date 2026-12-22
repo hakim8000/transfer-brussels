@@ -191,6 +191,7 @@ body{
 }
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
+a[href^="tel:"]{white-space:nowrap}   
 
 .wrap{max-width:1170px;margin:0 auto;padding-inline:48px}
 
@@ -1666,7 +1667,7 @@ window.TARIFS = {
     etatNote = etat;
     var px = document.getElementById("note-prix");
     if (px) { px.children[0].hidden = heure; px.children[1].hidden = !heure; }
-    var dire = function (t) { sortie.appendChild(document.createTextNode(t)); };
+    var dire = function (t) { t.split(/(\+32 471 98 44 01)/).forEach(function (m, i) { var x = document.createElement("span"); if (i % 2) { x.style.whiteSpace = "nowrap"; x.textContent = m; } sortie.appendChild(i % 2 ? x : document.createTextNode(m)); }); };   
     var lien = function (t, href) { var x = document.createElement("a"); x.href = href; x.textContent = t; sortie.appendChild(x); return x; };
     sortie.textContent = "";
     if (proche) {
