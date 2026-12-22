@@ -971,7 +971,7 @@ footer .logo{color:var(--ink)}
           <span class="err" id="err-h" hidden>Choose the pickup time.</span>
         </div>
         <div class="fld fld-go">
-          <button class="btn" type="submit">See fare</button>
+          <button class="btn" type="submit">Ask for the fare</button>
         </div>
       </div>
       <p class="bk-note" id="out">Your fare is given to you before you book. No payment at this stage.</p>
@@ -999,7 +999,8 @@ footer .logo{color:var(--ink)}
   </div>
 </section>
 <section class="blanc"><div class="wrap" style="padding-block:28px;max-width:760px">
-  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Guide prices, VAT included, by address and time:</b> city rides 30 to 45&nbsp;€ · Zaventem airport 40 to 49&nbsp;€ · Charleroi Airport 100 to 130&nbsp;€ · stations to a Brussels address 30 to 40&nbsp;€. The exact fare is given to you before you book.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Guide prices, VAT included, by address and time:</b> city rides 30 to 45&nbsp;€ · Brussels Airport (Zaventem) 40 to 49&nbsp;€ · Charleroi Airport 100 to 130&nbsp;€ · stations to a Brussels address 30 to 40&nbsp;€. From the southern outskirts (Halle, Rhode-Saint-Genèse, Linkebeek…): Brussels centre 35 to 65&nbsp;€, Brussels Airport 50 to 95&nbsp;€, Charleroi Airport 95 to 120&nbsp;€. Up to four passengers and their luggage, same price. The exact fare is given to you before you book.</p>
+  <p style="margin:0"><a href="#reserver" class="btn">Ask for the price of my journey</a></p>
 </div></section>
 
 
@@ -1156,7 +1157,7 @@ footer .logo{color:var(--ink)}
   <div class="wrap">
     <div class="head reveal">
       <h2>Areas we serve.</h2>
-      <p>Every journey starts in Brussels or its outskirts. These are the most requested destinations — the fare is calculated for any address, even one not listed here.</p><p style="margin-top:14px"><b>Detailed pages&nbsp;:</b> <a href="/en/taxi-zaventem/">Zaventem airport taxi</a> · <a href="/en/taxi-charleroi/">Charleroi airport taxi</a> · <a href="/en/longue-distance/">Long-distance taxi</a> · <a href="/en/charleroi-airport-to-brussels/">Charleroi Airport to Brussels</a> · <a href="/en/chauffeur-prive/">Private driver by the hour</a></p>
+      <p>Pick-ups in Brussels, its outskirts and at Zaventem and Charleroi airports, by reservation. These are the most requested destinations: the driver gives you the fare for any address, even one not listed here.</p><p style="margin-top:14px"><b>Detailed pages&nbsp;:</b> <a href="/en/taxi-zaventem/">Zaventem airport taxi</a> · <a href="/en/taxi-charleroi/">Charleroi airport taxi</a> · <a href="/en/longue-distance/">Long-distance taxi</a> · <a href="/en/charleroi-airport-to-brussels/">Charleroi Airport to Brussels</a> · <a href="/en/chauffeur-prive/">Private driver by the hour</a></p>
     </div>
 
     <div class="zgrp reveal">
@@ -1181,7 +1182,7 @@ footer .logo{color:var(--ink)}
 
     <div class="zgrp reveal">
       <h3>Belgium</h3>
-      <div class="zones"><span>Antwerp</span><span>Ghent</span><span>Bruges</span><span>Leuven</span><span>Liège</span><span>Namur</span><span>Mons</span><span>Waterloo</span><span>Leuven-la-Neuve</span><span>Mechelen</span><span>Ostend</span><span>Hasselt</span></div>
+      <div class="zones"><span>Antwerp</span><span>Ghent</span><span>Bruges</span><span>Leuven</span><span>Liège</span><span>Namur</span><span>Mons</span><span>Waterloo</span><span>Louvain-la-Neuve</span><span>Mechelen</span><span>Ostend</span><span>Hasselt</span></div>
     </div>
 
     <div class="zgrp reveal">
@@ -1372,7 +1373,10 @@ window.TARIFS = {
   
   if (window.MODE_CONTACT) {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Ask for the fare";
-    sortie.textContent = "Your driver replies on WhatsApp with the fare. No payment at this stage.";
+    
+    sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
+      ? "WhatsApp opens with your request: send it and your driver replies with the fare. No payment at this stage."
+      : "Your driver replies on WhatsApp with the fare. No payment at this stage.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1845,7 +1849,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (window.sansErreurs) window.sansErreurs();
     document.getElementById("err-b").textContent = horaire ? "Enter the desired duration in hours (for example 3 hours)." : "Enter the destination.";
     var i = dest.querySelector("input");
-    i.placeholder = horaire ? "3 hours, half a day…" : "Address, airport, hotel…";
+    i.placeholder = horaire ? "3 hours, 5 hours…" : "Address, airport, hotel…";
     i.value = "";
     
     i.dataset.pasDAdresse = horaire ? "1" : "";

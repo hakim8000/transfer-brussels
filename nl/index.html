@@ -971,7 +971,7 @@ footer .logo{color:var(--ink)}
           <span class="err" id="err-h" hidden>Kies het ophaaluur.</span>
         </div>
         <div class="fld fld-go">
-          <button class="btn" type="submit">Prijs bekijken</button>
+          <button class="btn" type="submit">Prijs aanvragen</button>
         </div>
       </div>
       <p class="bk-note" id="out">Het bedrag wordt u vóór de reservatie meegedeeld. In deze stap betaalt u niets.</p>
@@ -999,7 +999,8 @@ footer .logo{color:var(--ink)}
   </div>
 </section>
 <section class="blanc"><div class="wrap" style="padding-block:28px;max-width:760px">
-  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Richtprijzen, btw inbegrepen, volgens adres en uur:</b> in de stad 30 tot 45&nbsp;€ · Zaventem 40 tot 49&nbsp;€ · Charleroi Airport 100 tot 130&nbsp;€ · stations naar een adres in Brussel 30 tot 40&nbsp;€. Het exacte bedrag wordt u meegedeeld vóór u reserveert.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Richtprijzen, btw inbegrepen, volgens adres en uur:</b> in de stad 30 tot 45&nbsp;€ · Zaventem 40 tot 49&nbsp;€ · Charleroi Airport 100 tot 130&nbsp;€ · stations naar een adres in Brussel 30 tot 40&nbsp;€. Vanuit de zuidelijke rand (Halle, Sint-Genesius-Rode, Linkebeek…): centrum van Brussel 35 tot 65&nbsp;€, Zaventem 50 tot 95&nbsp;€, Charleroi Airport 95 tot 120&nbsp;€. Tot vier passagiers met hun bagage, voor dezelfde prijs. Het exacte bedrag wordt u meegedeeld vóór u reserveert.</p>
+  <p style="margin:0"><a href="#reserver" class="btn">Vraag de prijs van mijn rit</a></p>
 </div></section>
 
 
@@ -1156,7 +1157,7 @@ footer .logo{color:var(--ink)}
   <div class="wrap">
     <div class="head reveal">
       <h2>Bediende zones.</h2>
-      <p>Elke rit vertrekt vanuit Brussel of de rand. Dit zijn de meest gevraagde bestemmingen — de prijs wordt berekend voor elk adres, ook als het hier niet vermeld staat.</p><p style="margin-top:14px"><b>Detailpagina’s&nbsp;:</b> <a href="/nl/taxi-zaventem/">Taxi luchthaven Zaventem</a> · <a href="/nl/taxi-charleroi/">Taxi luchthaven Charleroi</a> · <a href="/nl/longue-distance/">Taxi lange afstand</a></p>
+      <p>Vertrek vanuit Brussel, de rand en de luchthavens van Zaventem en Charleroi, op reservatie. Dit zijn de meest gevraagde bestemmingen: de chauffeur geeft u de prijs voor elk adres, ook als het hier niet vermeld staat.</p><p style="margin-top:14px"><b>Detailpagina’s&nbsp;:</b> <a href="/nl/taxi-zaventem/">Taxi luchthaven Zaventem</a> · <a href="/nl/taxi-charleroi/">Taxi luchthaven Charleroi</a> · <a href="/nl/longue-distance/">Taxi lange afstand</a></p>
     </div>
 
     <div class="zgrp reveal">
@@ -1181,12 +1182,12 @@ footer .logo{color:var(--ink)}
 
     <div class="zgrp reveal">
       <h3>België</h3>
-      <div class="zones"><span>Antwerpen</span><span>Gent</span><span>Brugge</span><span>Leuven</span><span>Liège</span><span>Namen</span><span>Bergen</span><span>Waterloo</span><span>Leuven-la-Neuve</span><span>Mechelen</span><span>Oostende</span><span>Hasselt</span></div>
+      <div class="zones"><span>Antwerpen</span><span>Gent</span><span>Brugge</span><span>Leuven</span><span>Luik</span><span>Namen</span><span>Bergen</span><span>Waterloo</span><span>Louvain-la-Neuve</span><span>Mechelen</span><span>Oostende</span><span>Hasselt</span></div>
     </div>
 
     <div class="zgrp reveal">
       <h3>Lange afstand</h3>
-      <div class="zones"><span>Rijsel</span><span>Paris</span><span>Amsterdam</span><span>Rotterdam</span><span>Luxembourg</span><span>Keulen</span><span>Düsseldorf</span><span>Aken</span><span>Maastricht</span></div>
+      <div class="zones"><span>Rijsel</span><span>Parijs</span><span>Amsterdam</span><span>Rotterdam</span><span>Luxemburg</span><span>Keulen</span><span>Düsseldorf</span><span>Aken</span><span>Maastricht</span></div>
     </div>
   </div>
 </section>
@@ -1338,9 +1339,9 @@ window.TARIFS = {
     { id: 'midi',       label: 'Brussel → Zuidstation',                km: null, minutes: null },
     { id: 'anvers',     label: 'Brussel → Antwerpen',                      km: null, minutes: null },
     { id: 'lille',      label: 'Brussel → Rijsel',                       km: null, minutes: null },
-    { id: 'paris',      label: 'Brussel → Paris',                       km: null, minutes: null },
+    { id: 'paris',      label: 'Brussel → Parijs',                       km: null, minutes: null },
     { id: 'amsterdam',  label: 'Brussel → Amsterdam',                   km: null, minutes: null },
-    { id: 'luxembourg', label: 'Brussel → Luxembourg',                  km: null, minutes: null }
+    { id: 'luxembourg', label: 'Brussel → Luxemburg',                  km: null, minutes: null }
   ],
 
   
@@ -1372,7 +1373,10 @@ window.TARIFS = {
   
   if (window.MODE_CONTACT) {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Prijs aanvragen";
-    sortie.textContent = "Uw chauffeur antwoordt via WhatsApp met de prijs. In deze stap betaalt u niets.";
+    
+    sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
+      ? "WhatsApp opent met uw aanvraag: verstuur ze en uw chauffeur antwoordt met de prijs. In deze stap betaalt u niets."
+      : "Uw chauffeur antwoordt via WhatsApp met de prijs. In deze stap betaalt u niets.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1845,7 +1849,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (window.sansErreurs) window.sansErreurs();
     document.getElementById("err-b").textContent = horaire ? "Vul de gewenste duur in uren in (bijvoorbeeld 3 uur)." : "Vul de bestemming in.";
     var i = dest.querySelector("input");
-    i.placeholder = horaire ? "3 uur, halve dag…" : "Adres, luchthaven, hotel…";
+    i.placeholder = horaire ? "3 uur, 5 uur…" : "Adres, luchthaven, hotel…";
     i.value = "";
     
     i.dataset.pasDAdresse = horaire ? "1" : "";
