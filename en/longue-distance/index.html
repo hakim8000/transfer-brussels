@@ -28,6 +28,20 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+
+(function () {
+  var h = document.documentElement;
+  if (!window.matchMedia || !window.IntersectionObserver) return;
+  var q = function (m) { return window.matchMedia(m).matches; };
+  h.classList.add("mvt");
+  if (q("(max-width:1023px)") || q("(prefers-reduced-motion:reduce)")) {
+    h.classList.add("mvt-ouv");
+    setTimeout(function () { h.classList.remove("mvt-ouv"); }, 1200);
+  }
+  setTimeout(function () { if (!h.classList.contains("mvt-pret")) h.classList.remove("mvt", "mvt-ouv"); }, 4000);
+})();
+</script>
 
 <script>
 
@@ -346,6 +360,12 @@ section{padding-block:var(--s-7xl)}
   font-size:16px;line-height:24px;letter-spacing:.15px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
+
+.fld label.req{display:flex;gap:3px}
+.fld label.req .lib{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bk-oblig{position:absolute;top:4px;left:var(--s-lg);margin:0;font-size:12px;line-height:16px;letter-spacing:.25px;color:#fff}
+@media (max-width:1023px){ .bk-oblig{top:var(--s-md);left:auto;right:var(--s-md);line-height:24px} .fld label[for="a"]{max-width:calc(100% - 5.1em)} }
+@media (max-width:359px){ .bk-oblig{position:static;line-height:16px} .fld label[for="a"]{max-width:none} }
 .fld input,.fld select{
   width:100%;padding:0 0 8px;border:none;
   box-shadow:inset 0 -1px 0 0 #fff;transition:box-shadow .2s ease-in-out;text-overflow:ellipsis;
@@ -367,7 +387,7 @@ section{padding-block:var(--s-7xl)}
 }
 .fld select:focus{box-shadow:inset 0 -2px 0 0 var(--blue)}
 .fld select option{color:#0f1319;background:#fff}
-.bk-note{margin:0;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
+.bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
 
 @media (max-width:1023px){
   
@@ -569,6 +589,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
   .bar nav .btn-ghost{display:none}
   
   .bar.clair::after{background:#fbf8f2;box-shadow:inset 0 -1px 0 #eef1f3}
+  .bar.sous::after{background:#0f1319}   
   
   .wa-flot,.wa-flot.visible{display:none}
   .bar nav .btn{min-height:32px;padding:2px 12px}
@@ -594,7 +615,10 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
     background:#aecff3;display:flex;flex-direction:column;justify-content:center
   }
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:opacity,color,background-color,border-color,outline-color,box-shadow,filter!important}
+}
 
 
 @supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
@@ -612,28 +636,85 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
   .anim-hero-tabs  {animation:montee 1s cubic-bezier(.25,.46,.45,.94) .25s both}
   .anim-hero-widget{animation:montee 1s cubic-bezier(.25,.46,.45,.94) .45s both}
 
-  .reveal{opacity:0;transform:translateY(50px);
+  .mvt .reveal{opacity:0;transform:translateY(50px);
     transition:opacity .9s cubic-bezier(.25,.46,.45,.94),transform .9s cubic-bezier(.25,.46,.45,.94)}
-  .reveal.in{opacity:1;transform:none}
-  .stagger > *{opacity:0;transform:translateY(100px);
+  .mvt .reveal.in{opacity:1;transform:none}
+  .mvt .stagger > *{opacity:0;transform:translateY(100px);
     transition:opacity .9s cubic-bezier(.25,.46,.45,.94),transform .9s cubic-bezier(.25,.46,.45,.94)}
-  .stagger.in > *{opacity:1;transform:none}
-  .stagger.in > *:nth-child(2){transition-delay:.2s}
-  .stagger.in > *:nth-child(3){transition-delay:.4s}
-  .stagger.in > *:nth-child(4){transition-delay:.6s}
+  .mvt .stagger.in > *,.mvt .stagger > .in{opacity:1;transform:none}
+  .mvt .stagger.in > *:nth-child(2){transition-delay:.2s}
+  .mvt .stagger.in > *:nth-child(3){transition-delay:.4s}
+  .mvt .stagger.in > *:nth-child(4){transition-delay:.6s}
 
   
-  #bord .two.reveal{opacity:1;transform:none;transition:none}
-  #bord .two.reveal > img{opacity:0;transform:translateX(-150px);
+  .mvt #bord .two.reveal{opacity:1;transform:none;transition:none}
+  .mvt #bord .two.reveal > img{opacity:0;transform:translateX(-150px);
     transition:opacity 1s cubic-bezier(.25,.46,.45,.94),transform 1s cubic-bezier(.25,.46,.45,.94)}
-  #bord .two.reveal > div{opacity:0;transform:translateX(150px);
+  .mvt #bord .two.reveal > div{opacity:0;transform:translateX(150px);
     transition:opacity 1s cubic-bezier(.25,.46,.45,.94),transform 1s cubic-bezier(.25,.46,.45,.94)}
-  #bord .two.reveal.in > img,#bord .two.reveal.in > div{opacity:1;transform:none}
-  #bord .two.sortie > img,#bord .two.sortie > div{transition:none}
+  .mvt #bord .two.reveal.in > img,.mvt #bord .two.reveal.in > div{opacity:1;transform:none}
+  .mvt #bord .two.sortie > img,.mvt #bord .two.sortie > div{transition:none}
 
   
   #prestations .cards{will-change:transform,opacity}
   .pinhead,.repli-piliers{will-change:transform,opacity}
+}
+
+
+@media (max-width:1023px) and (prefers-reduced-motion:no-preference){
+  @keyframes montee-titre-tel{from{opacity:0;transform:translateY(32px) scale(.88)}to{opacity:1;transform:none}}
+  @keyframes montee-tel{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  .mvt-ouv .anim-hero-title{animation:montee-titre-tel .7s cubic-bezier(.25,.46,.45,.94) both}
+  .mvt-ouv .anim-hero-tabs{animation:montee-tel .5s cubic-bezier(.25,.46,.45,.94) .08s both}
+  .mvt-ouv .anim-hero-widget{animation:montee-tel .45s cubic-bezier(.25,.46,.45,.94) .15s both}
+
+  .mvt .reveal{opacity:0;transform:translateY(24px);
+    transition:opacity .6s cubic-bezier(.25,.46,.45,.94),transform .6s cubic-bezier(.25,.46,.45,.94)}
+  .mvt .reveal.in{opacity:1;transform:none}
+  .mvt .stagger > *{opacity:0;transform:translateY(32px);
+    transition:opacity .6s cubic-bezier(.25,.46,.45,.94),transform .6s cubic-bezier(.25,.46,.45,.94)}
+  .mvt .stagger.in > *,.mvt .stagger > .in{opacity:1;transform:none}
+
+  
+  .mvt #bord .two{overflow-x:clip}
+  .mvt #bord .two.reveal{opacity:1;transform:none;transition:none}
+  .mvt #bord .two.reveal > img{opacity:0;transform:translateX(-40px);
+    transition:opacity .7s cubic-bezier(.25,.46,.45,.94),transform .7s cubic-bezier(.25,.46,.45,.94)}
+  .mvt #bord .two.reveal > div{opacity:0;transform:translateX(40px);
+    transition:opacity .7s cubic-bezier(.25,.46,.45,.94),transform .7s cubic-bezier(.25,.46,.45,.94)}
+  .mvt #bord .two.reveal.in > img,.mvt #bord .two.reveal.in > div{opacity:1;transform:none}
+
+  
+  .mvt .first{opacity:0;transform:translateY(32px) scale(.9);
+    transition:opacity .7s cubic-bezier(.25,.46,.45,.94),transform .7s cubic-bezier(.25,.46,.45,.94)}
+  .mvt .cards,.mvt .pinhead{opacity:0;transform:translateY(24px);
+    transition:opacity .6s cubic-bezier(.25,.46,.45,.94),transform .6s cubic-bezier(.25,.46,.45,.94)}
+  .mvt .first.in,.mvt .cards.in,.mvt .pinhead.in{opacity:1;transform:none}
+  .mvt .pinzone .pincard figcaption{opacity:0;transform:translateY(20px);
+    transition:opacity .6s cubic-bezier(.25,.46,.45,.94),transform .6s cubic-bezier(.25,.46,.45,.94)}
+  .mvt .pinzone.in .pincard figcaption{opacity:1;transform:none}
+  .mvt .pinzone.in .pincard:nth-child(2) figcaption{transition-delay:.1s}
+  .mvt .pinzone.in .pincard:nth-child(3) figcaption{transition-delay:.2s}
+}
+
+
+@media (prefers-reduced-motion:reduce){
+  @keyframes fondu-calme{from{opacity:0}to{opacity:1}}
+  .mvt-ouv .anim-hero-title,.mvt-ouv .anim-hero-tabs{animation:fondu-calme .4s ease-out both}
+  .mvt-ouv .anim-hero-widget{animation:fondu-calme .2s ease-out .1s both}
+
+  .mvt .reveal,.mvt .stagger > *,.mvt .first,.mvt .cards,.mvt .pinhead,.mvt .pinzone .pincard figcaption,
+  .mvt #bord .two.reveal > img,.mvt #bord .two.reveal > div{opacity:0;transition:opacity .5s ease-out}
+  .mvt #bord .two.reveal{opacity:1}
+  .mvt .reveal.in,.mvt .stagger.in > *,.mvt .stagger > .in,.mvt .first.in,.mvt .cards.in,.mvt .pinhead.in,.mvt .pinzone.in .pincard figcaption,
+  .mvt #bord .two.reveal.in > img,.mvt #bord .two.reveal.in > div{opacity:1}
+}
+
+@media (min-width:1024px) and (prefers-reduced-motion:reduce){
+  .pinzone{height:auto;padding-inline:48px}
+  .pinstick{position:static;height:auto;overflow:visible;background:none;transform:none;display:grid;gap:24px}
+  .pinstick .pincard{position:relative;inset:auto;height:480px}
 }
 
 
@@ -692,7 +773,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
 .ac li.libre:hover,.ac li.libre[aria-selected="true"]{background-color:transparent}
 .ac li.libre .icone{stroke:#6e6e73}
 
-.fld .effacer{position:absolute;right:0;bottom:8px;width:24px;height:24px;padding:0;border:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s ease-in-out}
+.fld .effacer{position:absolute;right:0;top:26px;width:24px;height:24px;padding:0;border:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s ease-in-out}
 .fld .effacer:hover{opacity:.7}
 .fld .effacer[hidden]{display:none}
 .fld .effacer svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -700,8 +781,21 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
 
 .fld .aide{font-size:12px;line-height:16px;letter-spacing:.25px;color:#ffd79a;margin-top:2px}
 .fld .aide[hidden]{display:none}
+
+.fld .err{font-size:12px;line-height:16px;letter-spacing:.25px;font-weight:500;color:#ffb8b0;margin-top:2px}
+.fld .err[hidden]{display:none}
+.fld input[aria-invalid="true"],.fld select[aria-invalid="true"]{box-shadow:inset 0 -2px 0 0 #ffb8b0}
+@media (min-width:1024px){
+  
+  .bk-grid:has(.err:not([hidden]),.aide:not([hidden])){align-items:flex-start}
+  .bk-grid:has(.err:not([hidden]),.aide:not([hidden]))>.fld{margin-top:1px}
+  .bk-grid:has(.err:not([hidden]),.aide:not([hidden]))>.fld-go{margin-top:10px}
+}
 @media (max-width:1023px){ .ac{padding:2px 0} .ac li{margin:4px 8px;padding:4px;font-size:14px;line-height:20px} .ac li .det{font-size:12px;line-height:16px;letter-spacing:.25px} }
 @media (prefers-reduced-motion:reduce){ .ac{animation:none} }
+
+@media (min-width:1024px){ .ac{right:auto;width:380px;min-width:100%} }
+.ac.haut{top:auto;bottom:calc(100% + 8px)}
 
 
 .devis{margin-top:4px}
@@ -717,6 +811,9 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
   color:#ffd79a;font-size:12px;line-height:16px;letter-spacing:.5px;font-weight:500
 }
 @media (max-width:1023px){ .devis .montant{font-size:24px;line-height:32px} }
+
+.devis .btn{display:flex;width:max-content;min-width:200px;min-height:44px;margin:var(--s-sm) auto 0}
+@media (max-width:1023px){ .devis .btn{width:100%} }
 
 
 .tt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -763,15 +860,16 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
 
 .cookies-voile{position:fixed;inset:0;z-index:9998;background:rgba(15,19,25,.55)}
 .cookies-voile[hidden]{display:none}
-.cookies.fenetre{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));border-radius:14px}
+.cookies.fenetre{left:50%;right:auto;top:calc(100% - 112px);bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));border-radius:14px}
+@media (max-width:1023px){.cookies.fenetre{top:50%;top:min(max(333px,100% - 359px),100% - 68px)}}
 .cookies.eclaire{box-shadow:0 0 0 4px #aecff3,0 14px 40px rgba(15,19,25,.26)}
 .cookies.fenetre button:focus:not(:focus-visible){outline:none}
 .resa .ligne{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s-sm);margin-bottom:var(--s-xs)}
 .resa .fld{margin:0}
 .resa .actions{display:flex;gap:var(--s-xs);align-items:center;flex-wrap:wrap;margin-top:var(--s-xs)}
-.resa .btn-wa{background-color:#25D366;color:#fff}
-.resa .btn-wa:not(:disabled):hover{background-color:#1c9d4c}
-.resa .btn-wa:not(:disabled):active{background-color:#199046}
+.resa .btn-wa,.bk-note .btn-wa{background-color:#25D366;color:#fff}
+.resa .btn-wa:not(:disabled):hover,.bk-note .btn-wa:not(:disabled):hover{background-color:#1c9d4c}
+.resa .btn-wa:not(:disabled):active,.bk-note .btn-wa:not(:disabled):active{background-color:#199046}
 .resa .btn-wa:disabled{cursor:default;background-color:#aeaeae}
 .resa .or{font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae}
 .resa .refvue{margin:8px 0 0;width:100%}
@@ -790,7 +888,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
 .resa .plus summary::after{content:" +";color:#fff;font-size:inherit;font-weight:500}
 .resa .plus[open] summary::after{content:" −"}
 .resa .plus .ligne{margin-top:var(--s-3xs)}
-@media (max-width:1023px){ .resa .ligne{grid-template-columns:1fr} .resa .actions{flex-direction:column;align-items:stretch} .resa .btn-wa{width:100%} .resa .or,.resa .plus summary{text-align:center} }
+@media (max-width:1023px){ .resa .ligne{grid-template-columns:1fr} .resa .actions{flex-direction:column;align-items:stretch} .resa .btn-wa{width:100%;min-height:44px} .resa .or,.resa .plus summary{text-align:center} }
 
 
 #legal{padding-block:var(--s-5xl)}
@@ -836,35 +934,40 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
       <button class="mode" role="tab" aria-selected="false" data-mode="heure">By the hour</button>
     </div>
 
-    <form class="booking glass anim-hero-widget" id="req" novalidate>
+    <form class="booking glass anim-hero-widget" id="req" action="https://wa.me/32471984401" novalidate>
+      <p class="bk-oblig">* required</p>
       <div class="bk-grid">
         <div class="fld">
-          <label for="a">Pickup location</label>
-          <input id="a" name="depart" placeholder="Address, airport, hotel…" required
+          <label class="req" for="a"><span class="lib">Pickup location</span><span aria-hidden="true">*</span></label>
+          <input id="a" name="depart" placeholder="Address, airport, hotel…" required aria-required="true" aria-describedby="err-a"
                  autocomplete="off" role="combobox" aria-expanded="false"
                  aria-autocomplete="list" aria-controls="ac-a" data-ac>
           <input type="hidden" name="depart_coord" id="a-coord">
           <button type="button" class="effacer" aria-label="Clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 17.24 12 12m5.24-5.24L12 12m0 0L6.76 6.76M12 12l5.24 5.24"/></svg></button>
           <ul class="ac" id="ac-a" role="listbox" aria-label="Suggestions" hidden></ul>
           <span class="aide" id="aide-a" hidden>Add your house number if you wish.</span>
+          <span class="err" id="err-a" hidden>Enter the pickup location.</span>
         </div>
         <div class="fld" id="fld-dest">
-          <label for="b">Destination</label>
-          <input id="b" name="destination" placeholder="Address, airport, hotel…" required
+          <label class="req" for="b"><span class="lib">Destination</span><span aria-hidden="true">*</span></label>
+          <input id="b" name="destination" placeholder="Address, airport, hotel…" required aria-required="true" aria-describedby="err-b"
                  autocomplete="off" role="combobox" aria-expanded="false"
                  aria-autocomplete="list" aria-controls="ac-b" data-ac>
           <input type="hidden" name="destination_coord" id="b-coord">
           <button type="button" class="effacer" aria-label="Clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 17.24 12 12m5.24-5.24L12 12m0 0L6.76 6.76M12 12l5.24 5.24"/></svg></button>
           <ul class="ac" id="ac-b" role="listbox" aria-label="Suggestions" hidden></ul>
           <span class="aide" id="aide-b" hidden>Add your house number if you wish.</span>
+          <span class="err" id="err-b" hidden>Enter the destination.</span>
         </div>
         <div class="fld">
-          <label for="d">Date</label>
-          <select id="d" name="date" required aria-label="Date"></select>
+          <label class="req" for="d"><span class="lib">Date</span><span aria-hidden="true">*</span></label>
+          <select id="d" name="date" required aria-required="true" aria-describedby="err-d"></select>
+          <span class="err" id="err-d" hidden>Choose the date of your departure.</span>
         </div>
         <div class="fld">
-          <label for="h">Pickup time</label>
-          <select id="h" name="heure" required aria-label="Time"></select>
+          <label class="req" for="h"><span class="lib">Pickup time</span><span aria-hidden="true">*</span></label>
+          <select id="h" name="heure" required aria-required="true" aria-describedby="err-h"></select>
+          <span class="err" id="err-h" hidden>Choose the pickup time.</span>
         </div>
         <div class="fld fld-go">
           <button class="btn" type="submit">See fare</button>
@@ -875,7 +978,7 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
       <div class="resa" id="resa" hidden>
         
         <div class="actions">
-          <button type="button" class="btn btn-wa" id="r-envoyer">Send on WhatsApp</button>
+          <a class="btn btn-wa" id="r-envoyer" href="https://wa.me/32471984401" target="_blank" rel="noopener">Send on WhatsApp</a>
           <span class="or soir">Quick reply, even in the evening</span>
         </div>
         <p class="or autres">No WhatsApp? <a href="sms:+32471984401" id="r-sms">Send a text message</a> or <a href="tel:+32471984401" data-appel>call +32 471 98 44 01</a></p>
@@ -884,8 +987,8 @@ footer{background:var(--cream);padding-block:var(--s-5xl) var(--s-xl);border-top
         <details class="plus">
           <summary>Add your name, phone or details <span style="opacity:.6">(optional)</span></summary>
           <div class="ligne">
-            <div class="fld"><label for="r-nom">Your name</label><input id="r-nom" placeholder="Full name" autocomplete="name"></div>
-            <div class="fld"><label for="r-tel">Your phone number</label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel"></div>
+            <div class="fld"><label for="r-nom">Your name <span style="opacity:.6">(optional)</span></label><input id="r-nom" placeholder="Full name" autocomplete="name"></div>
+            <div class="fld"><label for="r-tel">Your phone number <span style="opacity:.6">(optional)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel"></div>
             
             <div class="fld"><label for="r-vol">Details <span style="opacity:.6">(optional)</span></label><input id="r-vol" placeholder="Flight no., luggage, building…" autocomplete="off"></div>
           </div>
@@ -1394,7 +1497,7 @@ window.TARIFS = {
     p.textContent = msg;
     sortie.appendChild(p);
     var a = document.createElement("a");
-    a.className = "wa-bar";
+    a.className = "btn btn-wa";   
     a.href = "https://wa.me/32471984401?text=" + encodeURIComponent(window.refTexte(texteWa));
     a.target = "_blank"; a.rel = "noopener";
     a.textContent = libelle;
@@ -1413,8 +1516,18 @@ window.TARIFS = {
     box.appendChild(t);
     var d2 = document.createElement("span");
     d2.className = "detail";
-    d2.textContent = "Send it on WhatsApp: your driver replies with the fare, VAT included. It cannot go up.";
+    
+    var proche = departProche();
+    d2.textContent = proche
+      ? "For a departure within the next two hours, call " + "+32 471 98 44 01: you get an answer straight away."
+      : "Send it on WhatsApp: your driver replies with the fare, VAT included. It cannot go up.";
     box.appendChild(d2);
+    if (proche) {
+      var ap = document.createElement("a");
+      ap.className = "btn"; ap.href = "tel:+32471984401"; ap.setAttribute("data-appel", "");
+      ap.textContent = "Call";
+      box.appendChild(ap);
+    }
     sortie.appendChild(box);
     
     setTimeout(function () {
@@ -1471,7 +1584,7 @@ window.TARIFS = {
       champHeure.appendChild(t);
     }
     
-    var cible = new Date(Date.now() + 2 * 3600000);
+    var cible = new Date(Date.now() + 2.25 * 3600000);
     cible.setMinutes(Math.ceil(cible.getMinutes() / 15) * 15, 0, 0);
     if (cible.getDate() !== new Date().getDate()) { cible.setHours(8, 0, 0, 0); }
     champDate.value = iso(cible);
@@ -1489,12 +1602,116 @@ window.TARIFS = {
     var d = new Date(champDate.value + "T" + champHeure.value);
     return isNaN(d.getTime()) ? null : d;
   }
+  function departProche() { var d = departChoisi(); return !!d && d.getTime() - Date.now() < 120 * 60 * 1000; }
+
+  
+  function quand() { return dateLisible(champDate.value) + " at " + champHeure.value; }
+  function recapTrajet() {
+    var a = document.getElementById("a").value.trim(), b = document.getElementById("b").value.trim();
+    return a && b ? a + " → " + b + " · " + quand() : "";
+  }
+  function heuresVoulues() {
+    var m = document.getElementById("b").value.trim().replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+    return m ? Math.max(parseFloat(m[1]), (window.TARIFS.horaire || {}).minimumHeures || 1) : null;
+  }
+  function recapHeures() {
+    var a = document.getElementById("a").value.trim(), n = heuresVoulues();
+    return a && n ? "Hourly hire · " + a + " · " + n + " h · " + quand() : "";
+  }
+  var relire = null;
+  window.recapDemande = function () { return window.MODE_CONTACT && relire ? relire() : ""; };
+
+  
+  var essai = 0;
+  function ouvrirDemande() {
+    demandePrete();
+    var p = document.getElementById("resa");
+    p.hidden = false; p.dataset.recap = recapTrajet(); p.dataset.montant = "";
+    relire = recapTrajet;
+  }
+  function compterDevis(total, nom, rang) {
+    if (rang === essai) document.getElementById("resa").dataset.montant = total;
+    window.evt("ViewContent", { content_name: nom, value: total, currency: "EUR" });
+    window.convDevis(total); window.refSuivi && window.refSuivi("devis", total);
+  }
+
+  
+  var derniere = "", ouvertA = 0;
+  function ouvrirWhatsApp() {
+    var cle = window.recapDemande ? window.recapDemande() : "";
+    if (cle && cle === derniere && Date.now() - ouvertA < 1500) return;   
+    derniere = cle; ouvertA = Date.now();
+    if (window.MODE_CONTACT && !departProche() && window.matchMedia && window.matchMedia("(pointer:coarse)").matches)
+      document.getElementById("r-envoyer").click();
+  }
+
+  
+  var route = null;
+  window.preparerTrajet = function () {
+    var ca = document.getElementById("a-coord").value, cb = document.getElementById("b-coord").value;
+    if (!ca || !cb) return null;
+    if (route && !route.panne && route.cle === ca + "|" + cb) return route;
+    var A = ca.split(","), B = cb.split(","), r = route = { cle: ca + "|" + cb, A: A, B: B };
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    if (ctrl) setTimeout(function () { ctrl.abort(); }, 8000);
+    r.fin = fetch(ROUTEUR + A[1] + "," + A[0] + ";" + B[1] + "," + B[0] + "?overview=false", ctrl ? { signal: ctrl.signal } : {})
+      .then(function (x) { return x.ok ? x.json() : null; })
+      .then(function (d) {
+        if (!d || d.code !== "Ok" || !d.routes || !d.routes.length) throw 0;
+        r.km = d.routes[0].distance / 1000; r.min = d.routes[0].duration / 60;
+      })
+      .catch(function () { r.panne = true; });
+    return r;
+  };
+
+  
+  function calculer(r) {
+    var km = r.km, min = r.min;
+    if (!km) {
+      var R = 6371, toRad = Math.PI / 180, la1 = +r.A[0] * toRad, la2 = +r.B[0] * toRad;
+      var dLa = la2 - la1, dLo = (+r.B[1] - +r.A[1]) * toRad;
+      var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+      km = 2 * R * Math.asin(Math.sqrt(h)) * 1.35; min = km / 40 * 60;
+    }
+    var pct = surcoutTemps(champDate.value, champHeure.value), res = prix(km, min, pct, plafondPour(r.A, r.B, km));
+    return { total: res.total, minutes: res.minutes, km: km, pct: pct, estime: !r.km };
+  }
+
+  
+  var noteDepart = sortie.innerHTML, CHAMPS = ["a", "b", "d", "h"];
+  window.remettreNote = function () { sortie.innerHTML = noteDepart; };
+  function sansErreur(id) {
+    var m = document.getElementById("err-" + id);
+    m.hidden = true;
+    if (m.dataset.fixe) { m.textContent = m.dataset.fixe; delete m.dataset.fixe; }
+    document.getElementById(id).removeAttribute("aria-invalid");
+  }
+  function erreur(id, texte) {
+    var m = document.getElementById("err-" + id), c = document.getElementById(id);
+    if (texte) { m.dataset.fixe = m.textContent; m.textContent = texte; }
+    m.hidden = false;
+    c.setAttribute("aria-invalid", "true");
+    window.remettreNote();
+    c.focus();
+  }
+  
+  function vides(liste) {
+    liste.slice().reverse().forEach(function (id) { erreur(id); });
+    return liste.length > 0;
+  }
+  window.sansErreurs = function () { CHAMPS.forEach(sansErreur); };
+  CHAMPS.forEach(function (id) {
+    ["input", "change"].forEach(function (ev) {
+      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); });
+    });
+  });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var ca = document.getElementById("a-coord").value;
     var cb = document.getElementById("b-coord").value;
     document.getElementById("resa").hidden = true;
+    window.sansErreurs();
 
     
     var modeHeure = document.querySelector('.mode[aria-selected="true"]');
@@ -1502,45 +1719,33 @@ window.TARIFS = {
       var H = window.TARIFS.horaire || {};
       if (H.actif && H.prixHeure != null) {
         var lieuH = document.getElementById("a").value.trim();
-        if (!lieuH) {
-          contact("Enter the pickup point.");
-          document.getElementById("a").focus();
-          return;
-        }
         var brut = document.getElementById("b").value.trim().replace(",", ".");
         var m = brut.match(/(\d+(?:\.\d+)?)/);
-        if (!m) {
-          contact("Enter the desired duration in hours (for example 3 hours).");
-          document.getElementById("b").focus();
-          return;
-        }
+        if (vides(CHAMPS.filter(function (id) { return id === "b" ? !m : !document.getElementById(id).value.trim(); }))) return;
         var heures = parseFloat(m[1]);
         var mini = H.minimumHeures || 1;
         var facturees = Math.max(heures, mini);
         var totalH = Math.ceil(facturees * H.prixHeure);
         var dep = departChoisi();
         if (dep && dep.getTime() < Date.now()) {
-          contact("This date has already passed. Choose your departure time.");
-          champDate.focus();
+          erreur("d", "This date has already passed. Choose your departure time.");
           return;
         }
         var noteH = facturees > heures
           ? "Minimum of " + mini + " hours of chauffeur service."
           : facturees + (facturees > 1 ? " hours" : " hour") + " at " + String(H.prixHeure).replace(".", ",") + " € per hour.";
+        relire = recapHeures; essai++;
         devis(totalH, noteH + " Price for your trip, VAT included. It cannot go up.",
               "Hourly hire · " + lieuH + " · " + facturees + " h · "
               + dateLisible(champDate.value) + " at " + champHeure.value);
+        ouvrirWhatsApp();
         return;
       }
       if (!H.actif || H.prixHeure == null) {
         
         var lieu = document.getElementById("a").value.trim();
         var duree = document.getElementById("b").value.trim();
-        if (!lieu) {
-          contact("Enter the pickup point.");
-          document.getElementById("a").focus();
-          return;
-        }
+        if (!lieu) { erreur("a"); return; }
         var SL = String.fromCharCode(10);
         var txtH = "Hello, I would like a driver by the hour."
           + SL + "Base fare : " + lieu
@@ -1552,35 +1757,21 @@ window.TARIFS = {
       }
     }
 
-    if (!document.getElementById("a").value.trim() || !document.getElementById("b").value.trim()) {
-      contact("Enter the pickup location and the destination.");
-      (document.getElementById("a").value.trim() ? document.getElementById("b") : document.getElementById("a")).focus();
-      return;
-    }
+    if (vides(CHAMPS.filter(function (id) { return !document.getElementById(id).value.trim(); }))) return;
     
     var depart = departChoisi();
     if (depart && depart.getTime() < Date.now()) {
-      contact("This date has already passed. Choose your departure time.");
-      champDate.focus();
+      erreur("d", "This date has already passed. Choose your departure time.");
       return;
     }
     
-    if (depart && depart.getTime() - Date.now() < 120 * 60 * 1000) {
-      contact("For a departure within the next two hours, call "
-            + "+32 471 98 44 01: you get an answer straight away.");
-      return;
-    }
 
     if (!ca || !cb) {
       
       if (window.MODE_CONTACT) {
-        demandePrete();
-        var resa0 = document.getElementById("resa");
-        resa0.hidden = false;
-        resa0.dataset.recap = document.getElementById("a").value + " → " + document.getElementById("b").value
-          + " · " + dateLisible(document.getElementById("d").value) + " at " + document.getElementById("h").value;
-        resa0.dataset.montant = "";
+        essai++; ouvrirDemande();
         window.convDevis(); window.refSuivi && window.refSuivi("devis");
+        ouvrirWhatsApp();
         return;
       }
       contact("Choose the pickup point and the destination from the list that appears, "
@@ -1593,98 +1784,67 @@ window.TARIFS = {
       return;
     }
 
+    var rang = ++essai, r = window.preparerTrajet();
+    if (window.MODE_CONTACT) {
+      ouvrirDemande();
+      
+      var compte = false, compter = function () {
+        if (compte) return;
+        compte = true;
+        var c = calculer(r);
+        compterDevis(c.total, c.estime ? "devis-estime" : "devis", rang);
+      };
+      if (r.km) compter();
+      else {
+        r.fin.then(compter); document.addEventListener("visibilitychange", compter, { once: true });
+        document.getElementById("resa").dataset.montant = calculer(r).total;   
+      }
+      ouvrirWhatsApp();
+      return;
+    }
+
+    
     var go = document.querySelector('#req [type=submit]');
     if (go) go.disabled = true;
     sortie.innerHTML = '<span class="spin" aria-hidden="true"></span>Calculating…';
+    r.fin.then(function () {
+      var c = calculer(r);
+      sortie.innerHTML = "";
+      var box = document.createElement("div");
+      box.className = "devis";
 
-    var A = ca.split(","), B = cb.split(",");
-    
-    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    if (ctrl) setTimeout(function () { ctrl.abort(); }, 8000);
-    fetch(ROUTEUR + A[1] + "," + A[0] + ";" + B[1] + "," + B[0] + "?overview=false", ctrl ? { signal: ctrl.signal } : {})
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d || d.code !== "Ok" || !d.routes || !d.routes.length) throw 0;
-        var r = d.routes[0];
-        var km = r.distance / 1000, min = r.duration / 60;
-        var pct = surcoutTemps(document.getElementById("d").value,
-                               document.getElementById("h").value);
-        var res = prix(km, min, pct, plafondPour(A, B, km));
-        var total = res.total;
+      var m = document.createElement("span");
+      m.className = "montant";
+      m.textContent = (c.estime ? "Around " : "") + c.total + " €";
+      box.appendChild(m);
 
-        sortie.innerHTML = "";
-        var box = document.createElement("div");
-        box.className = "devis";
+      var d2 = document.createElement("span");
+      d2.className = "detail";
+      d2.textContent = c.estime
+        ? "Estimate — the exact fare is confirmed when you book. VAT included."
+        : c.km.toFixed(1).replace(".", ",") + " km · around "
+                     + c.minutes + " min"
+                     + (c.pct >= 45 ? " (heavy traffic at this time)" : "")
+                     + " · Price for your trip, VAT included. It cannot go up.";
+      box.appendChild(d2);
 
-        var m = document.createElement("span");
-        m.className = "montant";
-        m.textContent = total + " €";
-        box.appendChild(m);
+      if (G.provisoire && !c.estime) {
+        box.appendChild(document.createElement("br"));
+        var w = document.createElement("span");
+        w.className = "avert";
+        w.textContent = "Preview — provisional, non-contractual fares";
+        box.appendChild(w);
+      }
+      sortie.appendChild(box);
 
-        var d2 = document.createElement("span");
-        d2.className = "detail";
-        d2.textContent = km.toFixed(1).replace(".", ",") + " km · around "
-                       + res.minutes + " min"
-                       + (pct >= 45 ? " (heavy traffic at this time)" : "")
-                       + " · Price for your trip, VAT included. It cannot go up.";
-        box.appendChild(d2);
-
-        if (G.provisoire) {
-          box.appendChild(document.createElement("br"));
-          var w = document.createElement("span");
-          w.className = "avert";
-          w.textContent = "Preview — provisional, non-contractual fares";
-          box.appendChild(w);
-        }
-        sortie.appendChild(box);
-        if (window.MODE_CONTACT) demandePrete();
-
-        
-        var resa = document.getElementById("resa");
-        resa.hidden = false;
-        resa.dataset.recap = document.getElementById("a").value + " → " + document.getElementById("b").value
-          + " · " + dateLisible(document.getElementById("d").value) + " at " + document.getElementById("h").value
-          + (window.MODE_CONTACT ? "" : " · " + total + " € VAT included");
-        resa.dataset.montant = total;
-        window.evt("ViewContent", { content_name: "devis", value: total, currency: "EUR" });
-        window.convDevis(total); window.refSuivi && window.refSuivi("devis", total);
-      })
-      .catch(function () {
-        
-        var R = 6371, toRad = Math.PI / 180;
-        var la1 = +A[0] * toRad, la2 = +B[0] * toRad;
-        var dLa = la2 - la1, dLo = (+B[1] - +A[1]) * toRad;
-        var h = Math.sin(dLa / 2) * Math.sin(dLa / 2)
-              + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
-        var km = 2 * R * Math.asin(Math.sqrt(h)) * 1.35;
-        var min = km / 40 * 60;
-        var pct = surcoutTemps(document.getElementById("d").value, document.getElementById("h").value);
-        var res = prix(km, min, pct, (typeof A !== "undefined") ? plafondPour(A, B, km) : null);
-
-        sortie.innerHTML = "";
-        var box = document.createElement("div");
-        box.className = "devis";
-        var m = document.createElement("span");
-        m.className = "montant";
-        m.textContent = "Around " + res.total + " €";
-        box.appendChild(m);
-        var d2 = document.createElement("span");
-        d2.className = "detail";
-        d2.textContent = "Estimate — the exact fare is confirmed when you book. VAT included.";
-        box.appendChild(d2);
-        sortie.appendChild(box);
-        if (window.MODE_CONTACT) demandePrete();
-
-        var resa = document.getElementById("resa");
-        resa.hidden = false;
-        resa.dataset.recap = document.getElementById("a").value + " → " + document.getElementById("b").value
-          + " · " + dateLisible(document.getElementById("d").value) + " at " + document.getElementById("h").value
-          + (window.MODE_CONTACT ? "" : " · environ " + res.total + " € (estimation)");
-        resa.dataset.montant = res.total;
-        window.evt("ViewContent", { content_name: "devis-estime", value: res.total, currency: "EUR" });
-        window.convDevis(res.total); window.refSuivi && window.refSuivi("devis", res.total);
-      })
-      .finally(function () { if (go) go.disabled = false; });
+      
+      var resa = document.getElementById("resa");
+      resa.hidden = false;
+      resa.dataset.recap = document.getElementById("a").value + " → " + document.getElementById("b").value
+        + " · " + dateLisible(champDate.value) + " at " + champHeure.value
+        + (c.estime ? " · environ " + c.total + " € (estimation)" : " · " + c.total + " € VAT included");
+      compterDevis(c.total, c.estime ? "devis-estime" : "devis", rang);
+    }).finally(function () { if (go) go.disabled = false; });
   });
 })();
 </script>
@@ -1697,7 +1857,9 @@ document.querySelectorAll(".mode").forEach(function (b) {
     b.setAttribute("aria-selected", "true");
     var horaire = b.dataset.mode === "heure";
     var dest = document.getElementById("fld-dest");
-    dest.querySelector("label").textContent = horaire ? "Desired duration" : "Destination";
+    dest.querySelector(".lib").textContent = horaire ? "Desired duration" : "Destination";
+    if (window.sansErreurs) window.sansErreurs();
+    document.getElementById("err-b").textContent = horaire ? "Enter the desired duration in hours (for example 3 hours)." : "Enter the destination.";
     var i = dest.querySelector("input");
     i.placeholder = horaire ? "3 hours, half a day…" : "Address, airport, hotel…";
     i.value = "";
@@ -1710,7 +1872,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (co) co.value = "";
     
     var out = document.getElementById("out");
-    if (out) out.innerHTML = "";
+    if (window.remettreNote) window.remettreNote(); else if (out) out.innerHTML = "";   
     var resa = document.getElementById("resa");
     if (resa) resa.hidden = true;
     var g = document.querySelector(".bk-grid");
@@ -1722,13 +1884,17 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
 
 (function () {
+  
   var fin = window.matchMedia("(min-width:1024px)").matches &&
             !window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if (!fin) return;
+  if (!window.IntersectionObserver) return;
+  
+  
+  var CIBLES = ".reveal, .first, .cards, .pinhead, .pinzone, " + (fin ? ".stagger" : ".stagger > *");
 
   
   setTimeout(function () {
-    document.querySelectorAll(".anim-hero-title,.anim-hero-tabs,.anim-hero-widget")
+    if (fin) document.querySelectorAll(".anim-hero-title,.anim-hero-tabs,.anim-hero-widget")
       .forEach(function (el) {
         if (parseFloat(getComputedStyle(el).opacity) < .9) {
           el.style.animation = "none";
@@ -1736,7 +1902,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
           el.style.transform = "none";
         }
       });
-    document.querySelectorAll(".reveal,.stagger").forEach(function (el) {
+    document.querySelectorAll(CIBLES).forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (r.top < window.innerHeight && !el.classList.contains("in")) el.classList.add("in");
     });
@@ -1744,9 +1910,14 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
   
   var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { e.target.classList.toggle("in", e.isIntersecting); });
-  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.1 });
-  document.querySelectorAll(".reveal, .stagger").forEach(function (el) { io.observe(el); });
+    entries.forEach(function (e) {
+      if (fin) e.target.classList.toggle("in", e.isIntersecting);
+      else if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -12% 0px", threshold: fin ? 0.1 : 0 });
+  document.querySelectorAll(CIBLES).forEach(function (el) { io.observe(el); });
+  document.documentElement.classList.add("mvt-pret");
+  if (!fin) return;
 
   
   ["/*t*/.anim-hero-tabs", ".anim-hero-widget"].forEach(function (sel) {
@@ -1788,7 +1959,10 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (raf) return;
     raf = requestAnimationFrame(function () {
       raf = null;
-      bar.classList.toggle("clair", hero.getBoundingClientRect().bottom <= bar.offsetHeight / 2);
+      var clair = hero.getBoundingClientRect().bottom <= bar.offsetHeight / 2;
+      bar.classList.toggle("clair", clair);
+      
+      bar.classList.toggle("sous", !clair && window.scrollY > 8);
       var wa = document.querySelector(".wa-flot");
       if (wa) wa.classList.toggle("visible",
         !window.matchMedia("(max-width:1023px)").matches || hero.getBoundingClientRect().bottom <= window.innerHeight - 84);
@@ -2013,7 +2187,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var nom = document.getElementById("r-nom").value.trim();
     var tel = document.getElementById("r-tel").value.trim();
     var vol = document.getElementById("r-vol").value.trim();
-    var recap = document.getElementById("resa").dataset.recap || "";
+    var recap = (window.recapDemande && window.recapDemande()) || document.getElementById("resa").dataset.recap || "";
     
     var txt = (window.MODE_CONTACT ? "Hello, I would like the fare for this journey:" : "Hello, I would like to book:") + "\n" + recap
             + (nom ? "\nName: " + nom : "") + (tel ? "\nTel: " + tel : "")
@@ -2021,12 +2195,13 @@ document.querySelectorAll(".mode").forEach(function (b) {
             + "\n(request sent from the website)";
     return window.refTexte(txt);
   }
-  b.addEventListener("click", function () {
-    var txt = messageDemande();
+  
+  b.addEventListener("click", function (e) {
+    b.href = "https://wa.me/32471984401?text=" + encodeURIComponent(messageDemande());
     var montant = parseFloat(document.getElementById("resa").dataset.montant) || 0;
     window.evt("Lead", { content_name: "reservation", value: montant, currency: "EUR" });
-    window.convWa(montant); window.refSuivi && window.refSuivi("whatsapp", montant);
-    window.open("https://wa.me/32471984401?text=" + encodeURIComponent(txt), "_blank", "noopener");
+    
+    window.convWa(montant); window.refSuivi && window.refSuivi(e.isTrusted === false ? "whatsapp-direct" : "whatsapp", montant);
   });
   
   var s = document.getElementById("r-sms");
@@ -2302,9 +2477,28 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (!liste || !champCoord) return;
     var items = [], curseur = -1, minuteur = null, requete = 0;
 
+    
     function fermer() {
+      clearTimeout(minuteur); requete++;
       liste.hidden = true; liste.innerHTML = ""; items = []; curseur = -1;
       input.setAttribute("aria-expanded", "false");
+    }
+    
+    function placer() {
+      var v = window.visualViewport, haut = v ? v.offsetTop : 0, bas = v ? haut + v.height : window.innerHeight;
+      liste.classList.remove("haut"); liste.style.maxHeight = "";
+      var r = liste.getBoundingClientRect(), dessous = Math.floor(bas - 8 - r.top);   
+      if (!(r.height > dessous)) return;
+      var barre = document.querySelector(".bar"), hb = barre ? barre.getBoundingClientRect().bottom : 72;
+      var dessus = Math.floor(input.parentNode.getBoundingClientRect().top - 8 - Math.max(haut, hb));   
+      var m = function (q) { return !!window.matchMedia && window.matchMedia(q).matches; };
+      if (m("(hover:hover) and (pointer:fine)") || m("(min-width:1024px)")) {
+        if (dessus - 8 > dessous) { liste.classList.add("haut"); dessous = dessus - 8; }
+      } else {
+        var dy = Math.min(Math.ceil(r.height) - dessous, Math.max(0, dessus));
+        if (dy > 4) { window.scrollBy({ top: dy, behavior: m("(prefers-reduced-motion:reduce)") ? "auto" : "smooth" }); dessous += dy; }
+      }
+      if (r.height > dessous) liste.style.maxHeight = Math.max(92, dessous) + "px";
     }
     function surligner(i) {
       curseur = i;
@@ -2318,6 +2512,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
       var it = items[i];
       if (!it) return;
       champCoord.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
+      if (window.preparerTrajet) window.preparerTrajet();
       var rue = /^highway\//.test(it.type || "") && !/\d/.test(it.nom);
       if (rue) {
         
@@ -2342,12 +2537,14 @@ document.querySelectorAll(".mode").forEach(function (b) {
       liste.appendChild(li0);
     }
     function afficher(res, avecNumero) {
+      if (document.activeElement !== input) { fermer(); return; }   
       liste.innerHTML = "";
       if (!res.length) {
         aideLibre();
         liste.hidden = false;
         input.setAttribute("aria-expanded", "true");
         items = []; curseur = -1;
+        placer();
         return;
       }
       items = res.slice(0, avecNumero ? 5 : 7);
@@ -2377,6 +2574,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
       liste.hidden = false;
       input.setAttribute("aria-expanded", "true");
       surligner(-1);
+      placer();
     }
 
     
@@ -2408,6 +2606,9 @@ document.querySelectorAll(".mode").forEach(function (b) {
     });
 
     input.addEventListener("keydown", function (e) {
+      
+      if (e.key === "Enter" && curseur < 0 && window.MODE_CONTACT && window.matchMedia && window.matchMedia("(pointer:coarse)").matches
+          && document.getElementById("a").value.trim() && document.getElementById("b").value.trim()) { e.preventDefault(); input.blur(); return; }
       if (liste.hidden) return;
       if (e.key === "ArrowDown") { e.preventDefault(); surligner(Math.min(curseur + 1, items.length - 1)); }
       else if (e.key === "ArrowUp") { e.preventDefault(); surligner(Math.max(curseur - 1, 0)); }
