@@ -308,8 +308,10 @@ section{padding-block:var(--s-7xl)}
   font-family:"Petrona",Georgia,serif;font-weight:530;
   font-size:64px;line-height:72px;letter-spacing:.25px;
   max-width:800px;margin:0 0 var(--s-lg);color:#aecff3;text-align:center;
-  text-shadow:none
+  text-shadow:none;position:relative;isolation:isolate
 }
+
+.hero-title::before{content:"";position:absolute;z-index:-1;inset:14px 8%;border-radius:40px;background:rgba(6,10,13,.34);box-shadow:0 0 40px 40px rgba(6,10,13,.34);pointer-events:none}
 
 
 .glass{
@@ -1625,6 +1627,11 @@ window.TARIFS = {
   }
   var relire = null;
   window.recapDemande = function () { return window.MODE_CONTACT && relire ? relire() : ""; };
+  
+  window.recapEcran = function () {
+    var m = document.querySelector('.mode[aria-selected="true"]');
+    return m && m.dataset.mode === "heure" ? recapHeures() : recapTrajet();
+  };
 
   
   var essai = 0;
@@ -2188,11 +2195,11 @@ document.querySelectorAll(".mode").forEach(function (b) {
   };
   window.afficherReference();
   
-  function messageDemande() {
+  function messageDemande(ecrit) {
     var nom = document.getElementById("r-nom").value.trim();
     var tel = document.getElementById("r-tel").value.trim();
     var vol = document.getElementById("r-vol").value.trim();
-    var recap = (window.recapDemande && window.recapDemande()) || document.getElementById("resa").dataset.recap || "";
+    var recap = ecrit || (window.recapDemande && window.recapDemande()) || document.getElementById("resa").dataset.recap || "";
     
     var txt = (window.MODE_CONTACT ? "Bonjour, je voudrais le prix pour ce trajet :" : "Bonjour, je souhaite réserver :") + "\n" + recap
             + (nom ? "\nNom : " + nom : "") + (tel ? "\nTél : " + tel : "")
@@ -2200,6 +2207,11 @@ document.querySelectorAll(".mode").forEach(function (b) {
             + "\n(demande envoyée depuis le site)";
     return window.refTexte(txt);
   }
+  
+  window.messageEcrit = function () {
+    var p = document.getElementById("resa"), r = (window.recapEcran && window.recapEcran()) || (!p.hidden && p.dataset.recap) || "";
+    return r ? messageDemande(r) : "";
+  };
   
   b.addEventListener("click", function (e) {
     b.href = "https://wa.me/32471984401?text=" + encodeURIComponent(messageDemande());
@@ -2711,10 +2723,14 @@ document.addEventListener("click", function (e) {
     var c = window.refCode ? window.refCode() : null;
     if (wa.href && wa.href.indexOf("wa.me") > -1) {
       var m = wa.href.split("?text=");
-      if (m.length > 1) {
+      if (m.length < 2 || wa.getAttribute("data-general") !== null) {
+        
+        wa.setAttribute("data-general", "");
+        var ecrit = window.messageEcrit ? window.messageEcrit() : "";
+        if (ecrit) wa.href = m[0].split("?")[0] + "?text=" + encodeURIComponent(ecrit);
+        else if (c) wa.href = m[0].split("?")[0] + "?text=" + encodeURIComponent("Bonjour, je souhaite réserver un trajet. (réf. " + c + ")");
+      } else {
         try { wa.href = m[0] + "?text=" + encodeURIComponent(decodeURIComponent(m[1]).replace(/ ?\(r[ée]f\. [TD][0-9A-Z]{5}\)/g, "") + (c ? " (réf. " + c + ")" : "")); } catch (er) { wa.href = m[0]; }
-      } else if (c) {
-        wa.href = m[0].split("?")[0] + "?text=" + encodeURIComponent("Bonjour, je souhaite réserver un trajet. (réf. " + c + ")");
       }
     }
     
