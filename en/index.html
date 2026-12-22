@@ -305,6 +305,7 @@ section{padding-block:var(--s-7xl)}
   width:100%;padding:0 var(--s-xl) var(--s-2xl)
 }
 .hero-title{
+  text-wrap:balance; 
   font-family:"Petrona",Georgia,serif;font-weight:530;
   font-size:64px;line-height:72px;letter-spacing:.25px;
   max-width:800px;margin:0 0 var(--s-lg);color:#aecff3;text-align:center;
@@ -365,6 +366,8 @@ section{padding-block:var(--s-7xl)}
 
 .fld label.req{display:flex;gap:3px}
 .fld label.req .lib{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+@media (min-width:1024px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} }
 .bk-oblig{position:absolute;top:4px;left:var(--s-lg);margin:0;font-size:12px;line-height:16px;letter-spacing:.25px;color:#fff}
 @media (max-width:1023px){ .bk-oblig{top:var(--s-md);left:auto;right:var(--s-md);line-height:24px} .fld label[for="a"]{max-width:calc(100% - 5.1em)} }
 @media (max-width:359px){ .bk-oblig{position:static;line-height:16px} .fld label[for="a"]{max-width:none} }
@@ -568,6 +571,8 @@ footer .logo{color:var(--ink)}
 @media (max-width:1023px){
   .booking{margin-top:16px}
   .hero{background-position:50% 72%}
+  
+  @media (max-width:480px){.hero{background-position:28% 72%} .hero-title::before{background:rgba(6,10,13,.42);box-shadow:0 0 40px 40px rgba(6,10,13,.42)}}
   .bk-grid{grid-template-columns:1fr 1fr}
 
   
@@ -923,6 +928,7 @@ footer .logo{color:var(--ink)}
 .prix li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid rgba(15,19,25,.14)}
 .prix li b{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .prix .prix-n{margin-top:14px;font-size:15px;line-height:22px}
+@media (max-width:359px){ .prix{padding:16px 12px;font-size:15px} .prix li{gap:10px} }
 @media (min-width:700px){ .prix ul.deux{columns:2;column-gap:36px} .prix ul.deux li{break-inside:avoid} }
 </style>
 </head>
@@ -1025,12 +1031,16 @@ footer .logo{color:var(--ink)}
       <li><span>Station to a city address</span> <b>€30 to €40</b></li>
       <li><span>By the hour (3-hour minimum)</span> <b>€45 per hour</b></li>
     </ul></div>
+    <div class="prix-g"><p>To Brussels, booked in advance</p><ul>
+      <li><span>From Brussels Airport (Zaventem)</span> <b>€40 to €49</b></li>
+      <li><span>From Charleroi Airport</span> <b>€105 to €135</b></li>
+    </ul></div>
     <div class="prix-g"><p>From the southern outskirts (Halle, Rhode-Saint-Genèse, Linkebeek…)</p><ul>
       <li><span>Brussels centre</span> <b>€35 to €65</b></li>
       <li><span>Brussels Airport (Zaventem)</span> <b>€50 to €95</b></li>
       <li><span>Charleroi Airport</span> <b>€95 to €120</b></li>
     </ul></div>
-    <p class="prix-n">One-way price per car, for up to four passengers and their luggage. The exact fare is given to you before you book.</p>
+    <p class="prix-n">One-way price per car, for up to four passengers and their luggage. The exact fare, for these trips or any other address, is given to you before you book.</p>
   </div>
   <p style="margin:0"><a href="#reserver" class="btn">Ask for the price of my journey</a></p>
 </div></section>
@@ -1047,7 +1057,7 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Zaventem · Charleroi</p>
           <h3>Airport transfer</h3>
-          <p>Outbound and return. The flight is tracked: if you land late, the car is still there.</p>
+          <p>Outbound and return. When you land, one hour of waiting is included, even if your flight is late.</p>
         </div>
       </article>
       <article class="card">
@@ -1061,7 +1071,7 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Brussels-Midi · Central · Hospitals</p>
           <h3>Stations and appointments</h3>
-          <p>The chauffeur is waiting on site. Nobody to look for on the way out: you get in.</p>
+          <p>The chauffeur is waiting on site. No need to look for anyone when you come out: just get in.</p>
         </div>
       </article>
       <article class="card">
@@ -1087,7 +1097,7 @@ footer .logo{color:var(--ink)}
     <div>
       <h2>On board.</h2>
       <div class="list">
-        <div><h3>The same chauffeur</h3><p>No platform, no stranger turning up. You know who is picking you up, and he knows where you are going.</p></div>
+        <div><h3>The same chauffeur</h3><p>No app sending you a stranger. You know who is picking you up, and he knows where you are going.</p></div>
         <div><h3>Silence, if you want it</h3><p>Some want to talk, others to finish a call or sleep for twenty minutes. We adapt — you will not have to ask twice.</p></div>
         <div><h3>A clean car, every ride</h3><p>Interior cleaned between clients, water available, chargers. The detail that matters at five in the morning.</p></div>
       </div>
@@ -1114,7 +1124,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-bleu">
         <figcaption>
           <h3>The flight is tracked.</h3>
-          <p>Landing delayed by forty minutes? The car arrives forty minutes later. Nothing to write, nothing to confirm.</p>
+          <p>Your flight number in the WhatsApp message is all it takes. Landing delayed by forty minutes? The car arrives forty minutes later, without you having to tell anyone.</p>
         </figcaption>
       </figure>
       <figure class="pincard pc-creme">
@@ -1198,13 +1208,13 @@ footer .logo{color:var(--ink)}
     </div>
 
     <div class="zgrp reveal">
-      <h3>Flemish periphery, by reservation</h3>
+      <h3>Flemish outskirts, by reservation</h3>
       <div class="zones"><span>Vilvoorde</span><span>Grimbergen</span><span>Asse</span><span>Wemmel</span><span>Londerzeel</span><span>Merchtem</span><span>Meise</span><span>Opwijk</span><span>Halle</span><span>Dilbeek</span><span>Sint-Pieters-Leeuw</span></div>
     </div>
 
     <div class="zgrp reveal">
       <h3>Airports</h3>
-      <div class="zones"><span>Brussels Airport (Zaventem)</span><span>Charleroi Airport</span><span>Liège Airport</span><span>Roissy-Charles-de-Gaulle</span><span>Schiphol (Amsterdam)</span></div>
+      <div class="zones"><span>Brussels Airport (Zaventem)</span><span>Charleroi Airport</span><span>Liège Airport</span><span>Paris Charles de Gaulle (CDG)</span><span>Schiphol (Amsterdam)</span></div>
     </div>
 
     <div class="zgrp reveal">
@@ -1233,11 +1243,11 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>What happens if my flight is delayed?</summary>
-      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket.</p></div>
+      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket. One hour of waiting is included; beyond that, waiting time is charged.</p></div>
     </details>
     <details>
       <summary>Can the fare change afterwards?</summary>
-      <div class="a"><p>It cannot go up. The fare quoted is a maximum, VAT included — if the ride is shorter than expected, you pay less.</p></div>
+      <div class="a"><p>For the trip you asked for, it cannot go up: the fare quoted is a maximum, VAT included — if the ride is shorter than expected, you pay less. What may be added: anything extra you ask for, and waiting beyond the hour included at the airport.</p></div>
     </details>
     <details>
       <summary>How do I pay?</summary>
@@ -1650,7 +1660,7 @@ window.TARIFS = {
   }
   function recapHeures() {
     var a = document.getElementById("a").value.trim(), n = heuresVoulues();
-    return a && n ? "Hourly hire · " + a + " · " + n + " h · " + quand() : "";
+    return a && n ? "Hourly hire · " + a + " · " + n + " hours · " + quand() : "";
   }
   var relire = null;
   window.recapDemande = function () { return window.MODE_CONTACT && relire ? relire() : ""; };
@@ -1775,7 +1785,7 @@ window.TARIFS = {
           : facturees + (facturees > 1 ? " hours" : " hour") + " at " + String(H.prixHeure).replace(".", ",") + " € per hour.";
         relire = recapHeures; essai++;
         devis(totalH, noteH + " Price for your trip, VAT included. It cannot go up.",
-              "Hourly hire · " + lieuH + " · " + facturees + " h · "
+              "Hourly hire · " + lieuH + " · " + facturees + " hours · "
               + dateLisible(champDate.value) + " at " + champHeure.value);
         ouvrirWhatsApp();
         return;
@@ -1787,10 +1797,10 @@ window.TARIFS = {
         if (!lieu) { erreur("a"); return; }
         var SL = String.fromCharCode(10);
         var txtH = "Hello, I would like a driver by the hour."
-          + SL + "Base fare : " + lieu
-          + (duree ? SL + "Desired duration : " + duree : "")
-          + SL + "Date : " + dateLisible(champDate.value) + " at " + champHeure.value;
-        contactAction("La mise à disposition se convient directement, selon la durée et le trajet.",
+          + SL + "Pickup: " + lieu
+          + (duree ? SL + "Desired duration: " + duree : "")
+          + SL + "Date: " + dateLisible(champDate.value) + " at " + champHeure.value;
+        contactAction("Hourly hire is arranged directly, depending on the duration and the route.",
                       "Demander sur WhatsApp", txtH);
         return;
       }
@@ -1896,7 +1906,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     b.setAttribute("aria-selected", "true");
     var horaire = b.dataset.mode === "heure";
     var dest = document.getElementById("fld-dest");
-    dest.querySelector(".lib").textContent = horaire ? "Desired duration" : "Destination";
+    dest.querySelector(".lib").textContent = horaire ? "Duration (min. 3 h)" : "Destination";
     if (window.sansErreurs) window.sansErreurs();
     if (window.libelleHeure) window.libelleHeure();
     var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
@@ -2355,7 +2365,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
   var EPINGLES = [
     { nom:"Brussels Airport (Zaventem)", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
       mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
-    { nom:"Brussels South Charleroi Airport", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
+    { nom:"Charleroi Airport (CRL)", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
       mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
     { nom:"Brussels-Midi station", det:"Saint-Gilles · Eurostar, TGV", lat:50.8358, lon:4.3363,
       mots:"midi zuid gare eurostar thalys train bruxelles" },

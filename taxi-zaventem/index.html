@@ -305,6 +305,7 @@ section{padding-block:var(--s-7xl)}
   width:100%;padding:0 var(--s-xl) var(--s-2xl)
 }
 .hero-title{
+  text-wrap:balance; 
   font-family:"Petrona",Georgia,serif;font-weight:530;
   font-size:64px;line-height:72px;letter-spacing:.25px;
   max-width:800px;margin:0 0 var(--s-lg);color:#aecff3;text-align:center;
@@ -365,6 +366,8 @@ section{padding-block:var(--s-7xl)}
 
 .fld label.req{display:flex;gap:3px}
 .fld label.req .lib{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+@media (min-width:1024px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} }
 .bk-oblig{position:absolute;top:4px;left:var(--s-lg);margin:0;font-size:12px;line-height:16px;letter-spacing:.25px;color:#fff}
 @media (max-width:1023px){ .bk-oblig{top:var(--s-md);left:auto;right:var(--s-md);line-height:24px} .fld label[for="a"]{max-width:calc(100% - 5.1em)} }
 @media (max-width:359px){ .bk-oblig{position:static;line-height:16px} .fld label[for="a"]{max-width:none} }
@@ -568,6 +571,8 @@ footer .logo{color:var(--ink)}
 @media (max-width:1023px){
   .booking{margin-top:16px}
   .hero{background-position:50% 72%}
+  
+  @media (max-width:480px){.hero{background-position:28% 72%} .hero-title::before{background:rgba(6,10,13,.42);box-shadow:0 0 40px 40px rgba(6,10,13,.42)}}
   .bk-grid{grid-template-columns:1fr 1fr}
 
   
@@ -923,6 +928,7 @@ footer .logo{color:var(--ink)}
 .prix li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid rgba(15,19,25,.14)}
 .prix li b{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .prix .prix-n{margin-top:14px;font-size:15px;line-height:22px}
+@media (max-width:359px){ .prix{padding:16px 12px;font-size:15px} .prix li{gap:10px} }
 @media (min-width:700px){ .prix ul.deux{columns:2;column-gap:36px} .prix ul.deux li{break-inside:avoid} }
 </style>
 </head>
@@ -1016,10 +1022,10 @@ footer .logo{color:var(--ink)}
   </div>
 </section>
 <section class="blanc"><div class="wrap" style="padding-block:56px;max-width:760px">
-  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Prix indicatif&nbsp;: 40 à 49&nbsp;€, TVA comprise</b>, depuis une adresse de la Région bruxelloise. Depuis la périphérie sud (Halle, Rhode, Linkebeek…)&nbsp;: 50 à 95&nbsp;€. Le montant exact vous est annoncé avant de réserver.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Prix indicatif&nbsp;: 40 à 49&nbsp;€, TVA comprise</b>, depuis ou vers une adresse de la Région bruxelloise. Depuis la périphérie sud (Halle, Rhode, Linkebeek…)&nbsp;: 50 à 95&nbsp;€. Pour une autre commune, comme pour votre adresse exacte, le chauffeur vous donne le prix avant que vous réserviez.</p>
   <p style="font-size:18px;line-height:30px;margin:0 0 18px">Un transfert vers Zaventem se prépare&nbsp;: vous savez à quelle heure vous devez y être, et vous voulez savoir ce que ça coûte avant de vous engager. Indiquez votre adresse&nbsp;: le chauffeur vous donne le montant sur WhatsApp avant que vous réserviez, TVA comprise. C’est un <b>maximum</b> — il ne peut pas augmenter, même si la circulation est mauvaise.</p>
   <p style="font-size:18px;line-height:30px;margin:0 0 18px"><b>C’est une voiture privée, pas une navette partagée.</b> Une navette ramasse d’autres passagers en route et impose son horaire&nbsp;; ici, vous partez de votre adresse, à l’heure que vous fixez, et vous allez directement au terminal. Le prix est le même pour une personne ou pour quatre.</p>
-  <p style="font-size:18px;line-height:30px;margin:0 0 18px"><b>Une heure d’attente est comprise, même si votre vol a du retard.</b> Au-delà, le temps d’attente est facturé.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 18px"><b>Quand le chauffeur vient vous chercher à l’aéroport, une heure d’attente est comprise, même si votre vol a du retard.</b> Au-delà, le temps d’attente est facturé.</p>
   <p style="font-size:18px;line-height:30px;margin:0 0 18px">La prise en charge se fait à l’adresse que vous indiquez, à l’heure convenue, par un chauffeur agréé en berline récente, quatre passagers et leurs bagages. Le retour depuis Zaventem se réserve de la même façon&nbsp;: une course réservée à l’avance, confirmée par le chauffeur avant votre départ.</p>
   <p style="margin:26px 0 0"><a href="#reserver" class="btn">Demander le prix de mon trajet</a></p>
 </div></section>
@@ -1037,7 +1043,7 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Zaventem · Charleroi</p>
           <h3>Transfert aéroport</h3>
-          <p>À l’aller comme au retour. Le vol est suivi : si vous atterrissez en retard, la voiture est là quand même.</p>
+          <p>À l’aller comme au retour. Quand vous atterrissez, une heure d’attente est comprise, même si votre vol a du retard.</p>
         </div>
       </article>
       <article class="card">
@@ -1104,7 +1110,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-bleu">
         <figcaption>
           <h3>Le vol est suivi.</h3>
-          <p>Atterrissage retardé de quarante minutes ? La voiture arrive quarante minutes plus tard. Vous n’avez rien à écrire, rien à confirmer.</p>
+          <p>Votre numéro de vol dans le message WhatsApp suffit. Atterrissage retardé de quarante minutes ? La voiture arrive quarante minutes plus tard, sans que vous ayez à prévenir.</p>
         </figcaption>
       </figure>
       <figure class="pincard pc-creme">
@@ -1235,11 +1241,11 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Que se passe-t-il si mon vol a du retard&nbsp;?</summary>
-      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp : l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet.</p></div>
+      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp : l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet. Une heure d’attente est comprise ; au-delà, l’attente est facturée.</p></div>
     </details>
     <details>
       <summary>Le prix peut-il changer après&nbsp;?</summary>
-      <div class="a"><p>Il ne peut pas augmenter. Le montant annoncé est un maximum, TVA comprise — si la course est plus courte que prévu, vous payez moins.</p></div>
+      <div class="a"><p>Pour le trajet demandé, il ne peut pas augmenter : le montant annoncé est un maximum, TVA comprise — si la course est plus courte que prévu, vous payez moins. Peuvent s’ajouter ce que vous demandez en plus, et l’attente au-delà de l’heure comprise à l’aéroport.</p></div>
     </details>
     <details>
       <summary>Comment régler&nbsp;?</summary>
@@ -1409,8 +1415,8 @@ window.TARIFS = {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Demander le prix";
     
     sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp s’ouvre avec votre demande : envoyez-la, votre chauffeur vous répond avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape."
-      : "Votre chauffeur vous répond sur WhatsApp avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape.";
+      ? "WhatsApp s’ouvre avec votre demande : envoyez-la, votre chauffeur vous répond avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape. Pas WhatsApp ? Un SMS suffit."
+      : "Votre chauffeur vous répond sur WhatsApp avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape. Pas WhatsApp ? Un SMS suffit.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1898,7 +1904,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     b.setAttribute("aria-selected", "true");
     var horaire = b.dataset.mode === "heure";
     var dest = document.getElementById("fld-dest");
-    dest.querySelector(".lib").textContent = horaire ? "Durée souhaitée" : "Destination";
+    dest.querySelector(".lib").textContent = horaire ? "Durée (min. 3 h)" : "Destination";
     if (window.sansErreurs) window.sansErreurs();
     if (window.libelleHeure) window.libelleHeure();
     var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
@@ -2357,7 +2363,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
   var EPINGLES = [
     { nom:"Aéroport de Bruxelles-National (Zaventem)", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
       mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
-    { nom:"Aéroport de Charleroi-Bruxelles-Sud", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
+    { nom:"Aéroport de Charleroi (CRL)", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
       mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
     { nom:"Gare de Bruxelles-Midi", det:"Saint-Gilles · Eurostar, TGV", lat:50.8358, lon:4.3363,
       mots:"midi zuid gare eurostar thalys train bruxelles" },
