@@ -1045,7 +1045,7 @@ footer .logo{color:var(--ink)}
   <div class="wrap">
     <div class="first">
       <h2 class="xl">Vier ritten,<br>één chauffeur.</h2>
-      <p class="sub">Vier diensten, allemaal op reservatie — zo kunnen we het uur en de prijs garanderen.</p>
+      <p class="sub">Vier diensten, allemaal op reservatie — zo houden we ons aan het afgesproken uur en kent u de prijs vooraf.</p>
     </div>
     <div class="cards">
       <article class="card">
@@ -1103,7 +1103,7 @@ footer .logo{color:var(--ink)}
 <section class="blanc" id="moments">
   <div class="wrap">
     <div class="head pinhead">
-      <h2 class="lg">Wat een app niet doet.</h2>
+      <h2 class="lg">Wat vooraf reserveren verandert.</h2>
       <p class="sub">Drie momenten waarop u het verschil ziet.</p>
     </div>
   </div>
@@ -1238,7 +1238,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Hoelang duurt de rit van Brussel naar Zaventem?</summary>
-      <div class="a"><p>Reken op 20 tot 40 minuten, afhankelijk van uw wijk en het verkeer. Voor een ochtendvlucht stelt de chauffeur een vertrekuur voor dat rekening houdt met het inchecken — u bevestigt het via WhatsApp.</p></div>
+      <div class="a"><p>Reken op 20 tot 40 minuten, afhankelijk van uw wijk en het verkeer. Tijdens de spits duurt het langer. Voor een ochtendvlucht stelt de chauffeur een vertrekuur voor dat rekening houdt met het inchecken — u bevestigt het via WhatsApp.</p></div>
     </details>
     <details>
       <summary>Brengt u mij ook van de luchthaven terug naar Brussel?</summary>
@@ -1550,10 +1550,13 @@ window.TARIFS = {
     var d2 = document.createElement("span");
     d2.className = "detail";
     
+    var mh = document.querySelector('.mode[aria-selected="true"]'), aLHeure = !!mh && mh.dataset.mode === "heure";
     var proche = departProche();
+    
     d2.textContent = proche
       ? "Vertrekt u binnen de twee uur, bel dan " + "+32 471 98 44 01: dat gaat het snelst."
-      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Die prijs kan niet stijgen.";
+      : aLHeure ? "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs voor de gevraagde duur, btw inbegrepen."
+      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Voor de gevraagde rit kan die prijs niet stijgen.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");

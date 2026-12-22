@@ -1004,7 +1004,7 @@ footer .logo{color:var(--ink)}
           <button class="btn" type="submit">Prijs aanvragen</button>
         </div>
       </div>
-      <p class="bk-note prix-court" id="note-prix"><span>In de stad&nbsp;30&nbsp;tot&nbsp;45&nbsp;€, Zaventem&nbsp;40&nbsp;tot&nbsp;49&nbsp;€, Charleroi&nbsp;100&nbsp;tot&nbsp;135&nbsp;€, btw&nbsp;inbegrepen</span><span hidden>Per uur: 45&nbsp;€ per uur, minstens&nbsp;3 uur, btw&nbsp;inbegrepen</span></p>
+      <p class="bk-note prix-court" id="note-prix"><span>In Brussel&nbsp;30&nbsp;tot&nbsp;45&nbsp;€, Zaventem&nbsp;40&nbsp;tot&nbsp;49&nbsp;€, Charleroi&nbsp;100&nbsp;tot&nbsp;135&nbsp;€, btw&nbsp;inbegrepen</span><span hidden>Per uur: 45&nbsp;€ per uur, minstens&nbsp;3 uur, btw&nbsp;inbegrepen</span></p>
       <p class="bk-note" id="out">Het bedrag wordt u vóór de reservatie meegedeeld. In deze stap betaalt u niets.</p>
       <p class="bk-note retour" id="note-retour">Heen en terug? Zet de datum en het uur van de terugrit in uw WhatsApp-bericht.</p>
 
@@ -1059,7 +1059,7 @@ footer .logo{color:var(--ink)}
   <div class="wrap">
     <div class="first">
       <h2 class="xl">Vier ritten,<br>één chauffeur.</h2>
-      <p class="sub">Vier diensten, allemaal op reservatie — zo kunnen we het uur en de prijs garanderen.</p>
+      <p class="sub">Vier diensten, allemaal op reservatie — zo houden we ons aan het afgesproken uur en kent u de prijs vooraf.</p>
     </div>
     <div class="cards">
       <article class="card">
@@ -1117,7 +1117,7 @@ footer .logo{color:var(--ink)}
 <section class="blanc" id="moments">
   <div class="wrap">
     <div class="head pinhead">
-      <h2 class="lg">Wat een app niet doet.</h2>
+      <h2 class="lg">Wat vooraf reserveren verandert.</h2>
       <p class="sub">Drie momenten waarop u het verschil ziet.</p>
     </div>
   </div>
@@ -1552,10 +1552,13 @@ window.TARIFS = {
     var d2 = document.createElement("span");
     d2.className = "detail";
     
+    var mh = document.querySelector('.mode[aria-selected="true"]'), aLHeure = !!mh && mh.dataset.mode === "heure";
     var proche = departProche();
+    
     d2.textContent = proche
       ? "Vertrekt u binnen de twee uur, bel dan " + "+32 471 98 44 01: dat gaat het snelst."
-      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Die prijs kan niet stijgen.";
+      : aLHeure ? "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs voor de gevraagde duur, btw inbegrepen."
+      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Voor de gevraagde rit kan die prijs niet stijgen.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");

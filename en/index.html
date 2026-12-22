@@ -6,8 +6,8 @@
 <meta name="google-site-verification" content="U_JadGpIFqtAM_lnYCG3Qy8NzrBAHBzKwK-0doqLZJI">
 <meta name="theme-color" content="#0f1319">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Brussels taxi by reservation | Transfer Brussels">
-<meta property="og:description" content="Private taxi in Brussels by reservation: airports, stations, long distance. City rides €30 to €45, airport €40 to €49, VAT included.">
+<meta property="og:title" content="Book a taxi in Brussels | Transfer Brussels">
+<meta property="og:description" content="Private taxi in Brussels, booked in advance: airports, stations, long distance. City rides €30 to €45, airport €40 to €49, VAT included.">
 <meta property="og:locale" content="en_GB">
 <link rel="alternate" hreflang="fr" href="https://transfer.brussels/">
 <link rel="alternate" hreflang="en" href="https://transfer.brussels/en/">
@@ -23,8 +23,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="robots" content="index,follow">
-<meta name="description" content="Private taxi in Brussels by reservation: airports, stations, long distance. City rides €30 to €45, airport €40 to €49, VAT included.">
-<title>Brussels taxi by reservation | Transfer Brussels</title>
+<meta name="description" content="Private taxi in Brussels, booked in advance: airports, stations, long distance. City rides €30 to €45, airport €40 to €49, VAT included.">
+<title>Book a taxi in Brussels | Transfer Brussels</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -1059,14 +1059,14 @@ footer .logo{color:var(--ink)}
   <div class="wrap">
     <div class="first">
       <h2 class="xl">Four journeys,<br>one chauffeur.</h2>
-      <p class="sub">Four services, all by reservation — that is what lets us guarantee the time and the fare.</p>
+      <p class="sub">Four services, all booked in advance — that is how we keep to the agreed time and give you the fare beforehand.</p>
     </div>
     <div class="cards">
       <article class="card">
         <div class="bd">
           <p class="tag">Zaventem · Charleroi</p>
           <h3>Airport transfer</h3>
-          <p>Outbound and return. When you arrive, one hour of waiting is included from the actual landing, even if your flight is late.</p>
+          <p>To and from the airport. When you arrive, one hour of waiting is included from the actual landing, even if your flight is late.</p>
         </div>
       </article>
       <article class="card">
@@ -1117,7 +1117,7 @@ footer .logo{color:var(--ink)}
 <section class="blanc" id="moments">
   <div class="wrap">
     <div class="head pinhead">
-      <h2 class="lg">What an app does not do.</h2>
+      <h2 class="lg">What booking ahead changes.</h2>
       <p class="sub">Three moments when the difference shows.</p>
     </div>
   </div>
@@ -1127,7 +1127,7 @@ footer .logo{color:var(--ink)}
         <img src="/assets/img/vw/web-band.jpg" alt="Night arrival" loading="lazy" width="1600" height="800">
         <figcaption class="glass">
           <h3>Four forty in the morning.</h3>
-          <p>The car is downstairs, the engine is running, and nobody asks you to confirm anything.</p>
+          <p>The car is outside, the engine is running, and nobody asks you to confirm anything.</p>
         </figcaption>
       </figure>
       <figure class="pincard pc-bleu">
@@ -1151,7 +1151,7 @@ footer .logo{color:var(--ink)}
     <div class="head repli-piliers"><h2 class="lg">What you can count on.</h2></div>
     <div class="pillars stagger">
       <div class="pillar">
-        <h3>Always on time</h3><p>The chauffeur sets off early and arrives before you. The only promise that matters when you have a flight to catch.</p>
+        <h3>On time, as agreed</h3><p>The chauffeur sets off early and arrives before you. The only promise that matters when you have a flight to catch.</p>
       </div>
       <div class="pillar">
         <h3>The fare, upfront</h3><p>The maximum fare is quoted to you before you confirm, VAT included. It cannot go up on the way.</p>
@@ -1252,7 +1252,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>What happens if my flight is delayed?</summary>
-      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket. The hour of waiting included starts from that moment; beyond it, waiting time is charged.</p></div>
+      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket. The included hour of waiting starts at that moment; after that, waiting time is charged.</p></div>
     </details>
     <details>
       <summary>Can the fare change afterwards?</summary>
@@ -1264,7 +1264,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Do you drive outside Brussels?</summary>
-      <div class="a"><p>Yes, in Belgium and abroad, by reservation. For a pickup outside the Brussels Region, the ride must have been booked in advance — that is what the regulations require, and the reason we do not take unbooked rides.</p></div>
+      <div class="a"><p>Yes, in Belgium and abroad, if you book in advance. For a pickup outside the Brussels Region, the ride must have been booked in advance — that is what the regulations require, and the reason we do not take unbooked rides.</p></div>
     </details>
   </div>
 </section>
@@ -1552,10 +1552,13 @@ window.TARIFS = {
     var d2 = document.createElement("span");
     d2.className = "detail";
     
+    var mh = document.querySelector('.mode[aria-selected="true"]'), aLHeure = !!mh && mh.dataset.mode === "heure";
     var proche = departProche();
+    
     d2.textContent = proche
       ? "For a departure within the next two hours, call " + "+32 471 98 44 01: it’s the quickest way."
-      : "Send it on WhatsApp: your driver replies with the fare, VAT included. That fare cannot go up.";
+      : aLHeure ? "Send it on WhatsApp: your driver replies with the fare for the hours you asked for, VAT included."
+      : "Send it on WhatsApp: your driver replies with the fare, VAT included. For the trip you asked for, that fare cannot go up.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");
