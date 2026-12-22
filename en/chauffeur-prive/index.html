@@ -366,7 +366,11 @@ section{padding-block:var(--s-7xl)}
 .fld label.req{display:flex;gap:3px}
 .fld label.req .lib{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
-@media (min-width:1024px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} }
+
+@media (min-width:1023.02px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} .fld input::placeholder{font-size:14px;letter-spacing:0}
+  .fld select{padding-right:22px;background-size:20px 20px;letter-spacing:0} }
+@media (min-width:1023.02px) and (max-width:1119px){ .fld:has(#a),.fld:has(#b){flex-grow:.93} .fld:has(#d){flex-grow:1.13} .fld:has(#h){flex-grow:1.01} }   
+@media (min-width:1239.02px){ .fld input::placeholder{font-size:15px;letter-spacing:0} }
 .bk-oblig{position:absolute;top:4px;left:var(--s-lg);margin:0;font-size:12px;line-height:16px;letter-spacing:.25px;color:#fff}
 @media (max-width:1023px){ .bk-oblig{top:var(--s-md);left:auto;right:var(--s-md);line-height:24px} .fld label[for="a"]{max-width:calc(100% - 5.1em)} }
 @media (max-width:359px){ .bk-oblig{position:static;line-height:16px} .fld label[for="a"]{max-width:none} }
@@ -393,7 +397,10 @@ section{padding-block:var(--s-7xl)}
 .fld select option{color:#0f1319;background:#fff}
 .bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
 .bk-note.retour{margin-top:-8px}   
-.booking:has(#resa:not([hidden])) .retour{display:none}
+.booking:has(#resa:not([hidden])) :is(.retour,.prix-court){display:none}
+
+.bk-note.prix-court{color:#fff;font-weight:500;margin-bottom:-8px;text-wrap:balance}
+.bk-note a{color:#fff;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 2px;margin:-12px -2px}   
 
 @media (max-width:1023px){
   
@@ -790,6 +797,7 @@ footer .logo{color:var(--ink)}
 
 .fld .aide{font-size:12px;line-height:16px;letter-spacing:.25px;color:#ffd79a;margin-top:2px}
 .fld .aide[hidden]{display:none}
+#aide-tel{color:#d5d9dc}   
 
 .fld .err{font-size:12px;line-height:16px;letter-spacing:.25px;font-weight:500;color:#ffb8b0;margin-top:2px}
 .fld .err[hidden]{display:none}
@@ -995,6 +1003,7 @@ footer .logo{color:var(--ink)}
           <button class="btn" type="submit">Ask for the fare</button>
         </div>
       </div>
+      <p class="bk-note prix-court" id="note-prix"><span>City rides&nbsp;€30&nbsp;to&nbsp;€45, VAT&nbsp;included</span><span hidden>By the hour: €45 per hour, 3-hour minimum, VAT&nbsp;included</span></p>
       <p class="bk-note" id="out">Your fare is given to you before you book. No payment at this stage.</p>
       <p class="bk-note retour" id="note-retour">Return trip? Add the return date and time to your WhatsApp message.</p>
 
@@ -1011,7 +1020,7 @@ footer .logo{color:var(--ink)}
           <summary>Add your name, phone or details <span style="opacity:.6">(optional)</span></summary>
           <div class="ligne">
             <div class="fld"><label for="r-nom">Your name <span style="opacity:.6">(optional)</span></label><input id="r-nom" placeholder="Full name" autocomplete="name"></div>
-            <div class="fld"><label for="r-tel">Your phone number <span style="opacity:.6">(optional)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel"></div>
+            <div class="fld"><label for="r-tel">Your phone number <span style="opacity:.6">(optional)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel" aria-describedby="aide-tel"><span class="aide" id="aide-tel">From abroad, start with +.</span></div>
             
             <div class="fld"><label for="r-vol">Details <span style="opacity:.6">(optional)</span></label><input id="r-vol" placeholder="Flight no., luggage, building…" autocomplete="off"></div>
           </div>
@@ -1041,14 +1050,14 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Zaventem · Charleroi</p>
           <h3>Airport transfer</h3>
-          <p>Outbound and return. When you land, one hour of waiting is included, even if your flight is late.</p>
+          <p>Outbound and return. When you arrive, one hour of waiting is included from the actual landing, even if your flight is late.</p>
         </div>
       </article>
       <article class="card">
         <div class="bd">
           <p class="tag">Paris · Amsterdam · Lille</p>
           <h3>Long distance</h3>
-          <p>A maximum fare quoted before departure, VAT included. Nothing is added on arrival.</p>
+          <p>A maximum fare, known before you book, VAT included. Nothing is added for the trip you asked for.</p>
         </div>
       </article>
       <article class="card">
@@ -1114,7 +1123,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-creme">
         <figcaption>
           <h3>The fare does not change.</h3>
-          <p>The fare quoted at booking is a maximum. You will never pay more, even in heavy traffic.</p>
+          <p>The fare quoted at booking is a maximum. For the trip you asked for, you will never pay more, even in heavy traffic.</p>
         </figcaption>
       </figure>
     </div>
@@ -1239,7 +1248,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>What happens if my flight is delayed?</summary>
-      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket. One hour of waiting is included; beyond that, waiting time is charged.</p></div>
+      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket. The hour of waiting included starts from that moment; beyond it, waiting time is charged.</p></div>
     </details>
     <details>
       <summary>Can the fare change afterwards?</summary>
@@ -1247,7 +1256,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>How do I pay?</summary>
-      <div class="a"><p>On the spot, at the end of the ride. An invoice in your company’s name is issued on request — mention it when booking.</p></div>
+      <div class="a"><p>On the spot, at the end of the ride. Above 50 km or €100, half may be requested when you book: the driver tells you so along with the fare. An invoice in your company’s name is issued on request — mention it when booking.</p></div>
     </details>
     <details>
       <summary>Do you drive outside Brussels?</summary>
@@ -1287,10 +1296,10 @@ footer .logo{color:var(--ink)}
         <summary>Booking terms</summary>
         <div class="a">
           <p><b>Booking</b> — A ride is booked once the chauffeur has confirmed it to you, by WhatsApp or by phone. A request that has been sent is not yet a booking.</p>
-          <p><b>Fare</b> — The fare quoted is a maximum, VAT included. It cannot go up, even in heavy traffic. If the ride is shorter than expected, the amount actually due may be lower.</p>
-          <p><b>Changes</b> — An extra stop or a change of destination is agreed before departure; the fare is then quoted again before being accepted.</p>
+          <p><b>Fare</b> — For the trip you asked for, the fare quoted is a maximum, VAT included. It cannot go up, even in heavy traffic. If the ride is shorter than expected, the amount actually due may be lower.</p>
+          <p><b>Changes</b> — An extra stop or a change of destination is agreed before departure; the new fare is given to you before you accept it.</p>
           <p><b>Airport</b> — Give us your flight number: the chauffeur goes by the actual landing time.</p>
-          <p><b>Payment</b> — On the spot, at the end of the ride. Invoice in your company’s name on request — mention it when booking.</p>
+          <p><b>Payment</b> — On the spot, at the end of the ride, except for any deposit requested at booking for a long-distance ride. Invoice in your company’s name on request — mention it when booking.</p>
           <p><b>Long distances</b> — For a ride of more than 50 km or with an estimated fare above €100, a deposit equal to half the estimated fare may be requested at booking, in accordance with Brussels regulations.</p>
           <p><b>Cancellation</b> — Let us know as early as possible, by WhatsApp or by phone.</p>
         </div>
@@ -1411,10 +1420,6 @@ window.TARIFS = {
   
   if (window.MODE_CONTACT) {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Ask for the fare";
-    
-    sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp opens with your request: send it and your driver replies with the fare. Quick reply, even in the evening. No payment at this stage. No WhatsApp? You can also send it by text message."
-      : "Your driver replies on WhatsApp with the fare. Quick reply, even in the evening. No payment at this stage. No WhatsApp? You can also send it by text message.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1546,7 +1551,7 @@ window.TARIFS = {
     var proche = departProche();
     d2.textContent = proche
       ? "For a departure within the next two hours, call " + "+32 471 98 44 01: you get an answer straight away."
-      : "Send it on WhatsApp: your driver replies with the fare, VAT included. It cannot go up.";
+      : "Send it on WhatsApp: your driver replies with the fare, VAT included. That fare cannot go up.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");
@@ -1599,7 +1604,9 @@ window.TARIFS = {
       var o = document.createElement("option");
       o.value = iso(d);
       var lib = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-      o.textContent = i === 0 ? "Today, " + lib : (i === 1 ? "Tomorrow, " + lib : lib);
+      
+      var jour = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      o.textContent = i === 0 ? "Today, " + jour : (i === 1 ? "Tomorrow, " + jour : lib);
       champDate.appendChild(o);
     }
     var sepH = document.documentElement.lang === "fr" ? " h " : ":";   
@@ -1640,9 +1647,42 @@ window.TARIFS = {
     var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
     if (l) l.textContent = vol ? "Landing time" : "Pickup time";
     e.textContent = vol ? "Choose the landing time." : "Choose the pickup time.";
+    noteBouton();
   };
+
+  
+  var DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches), parSms = false, etatNote = "";
+  function noteBouton(force) {
+    if (!window.MODE_CONTACT || (!force && !document.getElementById("resa").hidden)) return;
+    var m = document.querySelector('.mode[aria-selected="true"]'), heure = !!m && m.dataset.mode === "heure", proche = departProche(), vol = atterrit(), etat = [heure, proche, vol].join();
+    if (!force && etat === etatNote) return;
+    etatNote = etat;
+    var px = document.getElementById("note-prix");
+    if (px) { px.children[0].hidden = heure; px.children[1].hidden = !heure; }
+    var dire = function (t) { sortie.appendChild(document.createTextNode(t)); };
+    var lien = function (t, href) { var x = document.createElement("a"); x.href = href; x.textContent = t; sortie.appendChild(x); return x; };
+    sortie.textContent = "";
+    if (proche) {
+      dire(vol ? "Landing within two hours, or already landed? Call " : "Leaving within two hours? Call ");
+      lien("+32 471 98 44 01", "tel:+32471984401").setAttribute("data-appel", "");
+      dire(" for an immediate answer.");
+    } else if (DOIGT) {
+      dire("WhatsApp opens with your request: send it and your driver replies with the fare. Quick reply, even in the evening. No payment at this stage. ");
+      dire("No WhatsApp? ");
+      lien("Send it by text message", "sms:+32471984401").addEventListener("click", function (e) {
+        e.preventDefault(); parSms = true;
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        parSms = false;
+      });
+      dire(".");
+    } else {
+      dire("Your driver replies on WhatsApp with the fare. Quick reply, even in the evening. No payment at this stage. ");
+      dire("No WhatsApp? Text +32 471 98 44 01 instead.");
+    }
+  }
   ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
   window.libelleHeure();   
+  document.addEventListener("visibilitychange", function () { noteBouton(); });   
 
   
   function quand() { return dateLisible(champDate.value) + (atterrit() ? ", landing at " : " at ") + champHeure.value; }
@@ -1686,8 +1726,7 @@ window.TARIFS = {
     var cle = window.recapDemande ? window.recapDemande() : "";
     if (cle && cle === derniere && Date.now() - ouvertA < 1500) return;   
     derniere = cle; ouvertA = Date.now();
-    if (window.MODE_CONTACT && !departProche() && window.matchMedia && window.matchMedia("(pointer:coarse)").matches)
-      document.getElementById("r-envoyer").click();
+    if (window.MODE_CONTACT && !departProche() && DOIGT) document.getElementById(parSms ? "r-sms" : "r-envoyer").click();
   }
 
   
@@ -1724,7 +1763,7 @@ window.TARIFS = {
 
   
   var noteDepart = sortie.innerHTML, CHAMPS = ["a", "b", "d", "h"];
-  window.remettreNote = function () { sortie.innerHTML = noteDepart; };
+  window.remettreNote = function () { if (window.MODE_CONTACT) noteBouton(true); else sortie.innerHTML = noteDepart; };
   function sansErreur(id) {
     var m = document.getElementById("err-" + id);
     m.hidden = true;
@@ -1747,7 +1786,7 @@ window.TARIFS = {
   window.sansErreurs = function () { CHAMPS.forEach(sansErreur); };
   CHAMPS.forEach(function (id) {
     ["input", "change"].forEach(function (ev) {
-      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); });
+      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); noteBouton(); });
     });
   });
 
@@ -1806,7 +1845,9 @@ window.TARIFS = {
     
     var depart = departChoisi();
     if (depart && depart.getTime() < Date.now()) {
-      erreur("d", "This date has already passed. Choose your departure time.");
+      
+      erreur("d", atterrit() ? "This time has already passed. Already landed? Call +32 471 98 44 01 for an immediate answer."
+                             : "This date has already passed. Choose your departure time.");
       return;
     }
     
@@ -1898,6 +1939,7 @@ window.TARIFS = {
 document.getElementById("y").textContent = new Date().getFullYear();
 document.querySelectorAll(".mode").forEach(function (b) {
   b.addEventListener("click", function () {
+    if (b.getAttribute("aria-selected") === "true") return;   
     document.querySelectorAll(".mode").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
     b.setAttribute("aria-selected", "true");
     var horaire = b.dataset.mode === "heure";
@@ -1907,16 +1949,17 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (window.libelleHeure) window.libelleHeure();
     var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
     document.getElementById("err-b").textContent = horaire ? "Enter the desired duration in hours (for example 3 hours)." : "Enter the destination.";
-    var i = dest.querySelector("input");
+    var i = dest.querySelector("input"), co = document.getElementById(i.id + "-coord"), garde = i.garde || (i.garde = {});
+    garde[horaire ? "trajet" : "heure"] = [i.value, co ? co.value : ""];   
+    var avant = garde[b.dataset.mode] || ["", ""];
     i.placeholder = horaire ? "3 hours, 5 hours…" : "Address, airport, hotel…";
-    i.value = "";
+    i.value = avant[0];
     
     i.dataset.pasDAdresse = horaire ? "1" : "";
     var li = document.getElementById("ac-" + i.id);
     if (li) { li.hidden = true; li.innerHTML = ""; }
     i.setAttribute("aria-expanded", "false");
-    var co = document.getElementById(i.id + "-coord");
-    if (co) co.value = "";
+    if (co) co.value = avant[1];
     
     var out = document.getElementById("out");
     if (window.remettreNote) window.remettreNote(); else if (out) out.innerHTML = "";   
@@ -2359,9 +2402,9 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
 (function () {
   var EPINGLES = [
-    { nom:"Brussels Airport (Zaventem)", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
+    { nom:"Brussels Airport", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
       mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
-    { nom:"Charleroi Airport (CRL)", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
+    { nom:"Charleroi Airport", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
       mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
     { nom:"Brussels-Midi station", det:"Saint-Gilles · Eurostar, TGV", lat:50.8358, lon:4.3363,
       mots:"midi zuid gare eurostar thalys train bruxelles" },
@@ -2398,7 +2441,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var it = null;
     for (var k = 0; k < EPINGLES.length; k++) { if (re.test(EPINGLES[k].det)) { it = EPINGLES[k]; break; } }
     var b = document.getElementById("b"), bc = document.getElementById("b-coord");
-    if (!it || !b || !bc || b.value) return false;
+    if (!it || !b || !bc || b.value || b.dataset.pasDAdresse === "1") return false;   
     b.value = it.nom;
     bc.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
     return true;

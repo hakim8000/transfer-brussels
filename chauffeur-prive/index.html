@@ -366,7 +366,11 @@ section{padding-block:var(--s-7xl)}
 .fld label.req{display:flex;gap:3px}
 .fld label.req .lib{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
-@media (min-width:1024px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} }
+
+@media (min-width:1023.02px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} .fld input::placeholder{font-size:14px;letter-spacing:0}
+  .fld select{padding-right:22px;background-size:20px 20px;letter-spacing:0} }
+@media (min-width:1023.02px) and (max-width:1119px){ .fld:has(#a),.fld:has(#b){flex-grow:.93} .fld:has(#d){flex-grow:1.13} .fld:has(#h){flex-grow:1.01} }   
+@media (min-width:1239.02px){ .fld input::placeholder{font-size:15px;letter-spacing:0} }
 .bk-oblig{position:absolute;top:4px;left:var(--s-lg);margin:0;font-size:12px;line-height:16px;letter-spacing:.25px;color:#fff}
 @media (max-width:1023px){ .bk-oblig{top:var(--s-md);left:auto;right:var(--s-md);line-height:24px} .fld label[for="a"]{max-width:calc(100% - 5.1em)} }
 @media (max-width:359px){ .bk-oblig{position:static;line-height:16px} .fld label[for="a"]{max-width:none} }
@@ -393,7 +397,10 @@ section{padding-block:var(--s-7xl)}
 .fld select option{color:#0f1319;background:#fff}
 .bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
 .bk-note.retour{margin-top:-8px}   
-.booking:has(#resa:not([hidden])) .retour{display:none}
+.booking:has(#resa:not([hidden])) :is(.retour,.prix-court){display:none}
+
+.bk-note.prix-court{color:#fff;font-weight:500;margin-bottom:-8px;text-wrap:balance}
+.bk-note a{color:#fff;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 2px;margin:-12px -2px}   
 
 @media (max-width:1023px){
   
@@ -790,6 +797,7 @@ footer .logo{color:var(--ink)}
 
 .fld .aide{font-size:12px;line-height:16px;letter-spacing:.25px;color:#ffd79a;margin-top:2px}
 .fld .aide[hidden]{display:none}
+#aide-tel{color:#d5d9dc}   
 
 .fld .err{font-size:12px;line-height:16px;letter-spacing:.25px;font-weight:500;color:#ffb8b0;margin-top:2px}
 .fld .err[hidden]{display:none}
@@ -995,7 +1003,8 @@ footer .logo{color:var(--ink)}
           <button class="btn" type="submit">Demander le prix</button>
         </div>
       </div>
-      <p class="bk-note" id="out">Le prix vous est annoncé avant de réserver. Aucun paiement à cette étape.</p>
+      <p class="bk-note prix-court" id="note-prix"><span>En ville&nbsp;30&nbsp;à&nbsp;45&nbsp;€ la course, TVA&nbsp;comprise</span><span hidden>À l’heure&nbsp;: 45&nbsp;€/h, minimum&nbsp;3 heures, TVA&nbsp;comprise</span></p>
+      <p class="bk-note" id="out">Le prix vous est annoncé avant la réservation. Aucun paiement à cette étape.</p>
       <p class="bk-note retour" id="note-retour">Aller-retour&nbsp;? Ajoutez la date et l’heure du retour dans le message WhatsApp.</p>
 
       <div class="resa" id="resa" hidden>
@@ -1004,14 +1013,14 @@ footer .logo{color:var(--ink)}
           <a class="btn btn-wa" id="r-envoyer" href="https://wa.me/32471984401" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
           <span class="ou soir">Réponse rapide, même en soirée</span>
         </div>
-        <p class="ou autres">Pas WhatsApp&nbsp;? <a href="sms:+32471984401" id="r-sms">Envoyer par SMS</a> ou <a href="tel:+32471984401" data-appel>appelez le +32 471 98 44 01</a></p>
+        <p class="ou autres">Pas de WhatsApp&nbsp;? <a href="sms:+32471984401" id="r-sms">Envoyez un SMS</a> ou <a href="tel:+32471984401" data-appel>appelez le +32 471 98 44 01</a></p>
         
         <p class="ou refvue" id="ref-appel" hidden>Si vous appelez, donnez-nous la référence <b></b> — elle nous dit d'où vient votre demande.</p>
         <details class="plus">
           <summary>Ajouter votre nom, téléphone ou précisions <span style="opacity:.6">(facultatif)</span></summary>
           <div class="ligne">
             <div class="fld"><label for="r-nom">Votre nom <span style="opacity:.6">(facultatif)</span></label><input id="r-nom" placeholder="Prénom et nom" autocomplete="name"></div>
-            <div class="fld"><label for="r-tel">Votre téléphone <span style="opacity:.6">(facultatif)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel"></div>
+            <div class="fld"><label for="r-tel">Votre téléphone <span style="opacity:.6">(facultatif)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel" aria-describedby="aide-tel"><span class="aide" id="aide-tel">Numéro étranger&nbsp;: commencez par +.</span></div>
             
             <div class="fld"><label for="r-vol">Précisions <span style="opacity:.6">(facultatif)</span></label><input id="r-vol" placeholder="N° de vol, bagages, bâtiment…" autocomplete="off"></div>
           </div>
@@ -1021,7 +1030,7 @@ footer .logo{color:var(--ink)}
   </div>
 </section>
 <section class="blanc"><div class="wrap" style="padding-block:56px;max-width:760px">
-  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Prix indicatifs, TVA comprise&nbsp;: en ville 30 à 45&nbsp;€ la course&nbsp;; à l’heure 45&nbsp;€/h (3&nbsp;h minimum).</b> Le montant exact vous est annoncé avant de réserver.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Prix indicatifs, TVA comprise&nbsp;: en ville 30 à 45&nbsp;€ la course&nbsp;; à l’heure 45&nbsp;€/h (3&nbsp;h minimum).</b> Le montant exact vous est annoncé avant la réservation.</p>
   <p style="font-size:18px;line-height:30px;margin:0 0 18px">Plusieurs adresses dans la journée, un rendez-vous dont on ne connaît pas la durée, un aller-retour avec de l’attente entre les deux&nbsp;: dans ces cas, une voiture réservée <b>à l’heure</b> est plus simple qu’une suite de courses, et le chauffeur reste à votre disposition tout le temps réservé.</p>
   <p style="font-size:18px;line-height:30px;margin:0 0 18px">La mise à disposition se réserve <b>à partir de trois heures</b>. Le tarif horaire vous est annoncé avant que vous réserviez, TVA comprise, et la durée réellement facturée est celle que vous avez demandée. Pour un simple trajet d’un point à un autre, la course au prix annoncé avant de réserver reste la bonne formule&nbsp;: choisissez « Aller simple » ci-dessus.</p>
   <p style="font-size:18px;line-height:30px;margin:0 0 18px">Chauffeur agréé, berline récente, quatre passagers. Réservation sur WhatsApp, confirmée par le chauffeur avant le rendez-vous.</p>
@@ -1041,14 +1050,14 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Zaventem · Charleroi</p>
           <h3>Transfert aéroport</h3>
-          <p>À l’aller comme au retour. Quand vous atterrissez, une heure d’attente est comprise, même si votre vol a du retard.</p>
+          <p>À l’aller comme au retour. À votre arrivée, une heure d’attente est comprise à partir de l’atterrissage réel, même si votre vol a du retard.</p>
         </div>
       </article>
       <article class="card">
         <div class="bd">
           <p class="tag">Paris · Amsterdam · Lille</p>
           <h3>Longue distance</h3>
-          <p>Un montant maximum annoncé avant le départ, TVA comprise. Rien ne s’ajoute à l’arrivée.</p>
+          <p>Un montant maximum annoncé avant la réservation, TVA comprise. Rien ne s’ajoute pour le trajet demandé.</p>
         </div>
       </article>
       <article class="card">
@@ -1082,8 +1091,8 @@ footer .logo{color:var(--ink)}
       <h2>À bord.</h2>
       <div class="list">
         <div><h3>Le même chauffeur</h3><p>Pas de plateforme, pas d’inconnu qui arrive. Vous savez qui vient vous chercher, et il sait où vous allez.</p></div>
-        <div><h3>Le silence, si vous le voulez</h3><p>Certains veulent parler, d’autres finir un appel ou dormir vingt minutes. On s’adapte sans qu’on vous le demande deux fois.</p></div>
-        <div><h3>Une voiture propre, chaque course</h3><p>Intérieur fait entre deux clients, eau à disposition, chargeurs. Le détail qui compte à cinq heures du matin.</p></div>
+        <div><h3>Le silence, si vous le voulez</h3><p>Certains veulent parler, d’autres finir un appel ou dormir vingt minutes. On s’adapte, sans vous le demander deux fois.</p></div>
+        <div><h3>Une voiture propre, à chaque course</h3><p>Intérieur nettoyé entre deux clients, eau à disposition, chargeurs. Le détail qui compte à cinq heures du matin.</p></div>
       </div>
     </div>
   </div>
@@ -1114,7 +1123,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-creme">
         <figcaption>
           <h3>Le montant ne bouge pas.</h3>
-          <p>Celui annoncé à la réservation est un maximum. Vous ne paierez jamais plus, même dans les embouteillages.</p>
+          <p>Celui annoncé à la réservation est un maximum. Pour le trajet demandé, vous ne paierez jamais plus, même dans les embouteillages.</p>
         </figcaption>
       </figure>
     </div>
@@ -1193,7 +1202,7 @@ footer .logo{color:var(--ink)}
 
     <div class="zgrp reveal">
       <h3>Périphérie flamande, sur réservation</h3>
-      <div class="zones"><span>Vilvoorde</span><span>Grimbergen</span><span>Asse</span><span>Wemmel</span><span>Londerzeel</span><span>Merchtem</span><span>Meise</span><span>Opwijk</span><span>Halle</span><span>Dilbeek</span><span>Sint-Pieters-Leeuw</span></div>
+      <div class="zones"><span>Vilvorde</span><span>Grimbergen</span><span>Asse</span><span>Wemmel</span><span>Londerzeel</span><span>Merchtem</span><span>Meise</span><span>Opwijk</span><span>Hal</span><span>Dilbeek</span><span>Leeuw-Saint-Pierre</span></div>
     </div>
 
     <div class="zgrp reveal">
@@ -1223,7 +1232,7 @@ footer .logo{color:var(--ink)}
     <div class="head reveal"><h2>Questions fréquentes.</h2></div>
     <details>
       <summary>Comment fonctionne la mise à disposition à l’heure&nbsp;?</summary>
-      <div class="a"><p>Vous réservez un chauffeur pour une durée&nbsp;: rendez-vous, soirée, tournée de plusieurs adresses. Il reste avec vous et vous emmène d’un point à l’autre. Choisissez «&nbsp;À l’heure&nbsp;» dans le formulaire&nbsp;: le tarif vous est annoncé avant de réserver.</p></div>
+      <div class="a"><p>Vous réservez un chauffeur pour une durée&nbsp;: rendez-vous, soirée, tournée de plusieurs adresses. Il reste avec vous et vous emmène d’un point à l’autre. Choisissez «&nbsp;À l’heure&nbsp;» dans le formulaire&nbsp;: le tarif vous est annoncé avant la réservation.</p></div>
     </details>
     <details>
       <summary>Quelle est la différence avec une course classique&nbsp;?</summary>
@@ -1235,11 +1244,11 @@ footer .logo{color:var(--ink)}
     </details>
     <details open>
       <summary>Combien de temps à l’avance faut-il réserver&nbsp;?</summary>
-      <div class="a"><p>Le plus tôt reste le mieux, surtout pour un vol matinal. Une demande le jour même est traitée si le créneau est libre — envoyez-la, vous aurez une réponse claire, oui ou non.</p></div>
+      <div class="a"><p>Le plus tôt sera le mieux, surtout pour un vol matinal. Une demande le jour même est traitée si le créneau est libre — envoyez-la, vous aurez une réponse claire, oui ou non.</p></div>
     </details>
     <details>
       <summary>Que se passe-t-il si mon vol a du retard&nbsp;?</summary>
-      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp : l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet. Une heure d’attente est comprise ; au-delà, l’attente est facturée.</p></div>
+      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp : l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet. L’heure d’attente comprise commence à ce moment-là ; au-delà, l’attente est facturée.</p></div>
     </details>
     <details>
       <summary>Le prix peut-il changer après&nbsp;?</summary>
@@ -1247,7 +1256,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Comment régler&nbsp;?</summary>
-      <div class="a"><p>Sur place à la fin de la course. Une facture au nom de votre société est établie sur simple demande, à signaler au moment de la réservation.</p></div>
+      <div class="a"><p>Sur place, à la fin de la course. Au-delà de 50 km ou de 100 €, la moitié peut être demandée à la réservation : le chauffeur vous le dit avec le prix. Une facture au nom de votre société est établie sur simple demande, à signaler au moment de la réservation.</p></div>
     </details>
     <details>
       <summary>Roulez-vous en dehors de Bruxelles&nbsp;?</summary>
@@ -1287,10 +1296,10 @@ footer .logo{color:var(--ink)}
         <summary>Conditions de réservation</summary>
         <div class="a">
           <p><b>Réservation</b> — Une course est réservée lorsque le chauffeur vous l’a confirmée, par WhatsApp ou par téléphone. Une demande envoyée n’est pas encore une réservation.</p>
-          <p><b>Montant</b> — Le montant annoncé est un maximum, TVA comprise. Il ne peut pas augmenter, y compris en cas d’embouteillage. Si la course est plus courte que prévu, le montant réellement dû peut être inférieur.</p>
-          <p><b>Modifications</b> — Un arrêt supplémentaire ou un changement de destination se convient avant le départ ; le montant est alors réannoncé avant qu’il soit accepté.</p>
+          <p><b>Montant</b> — Pour le trajet demandé, le montant annoncé est un maximum, TVA comprise. Il ne peut pas augmenter, y compris en cas d’embouteillage. Si la course est plus courte que prévu, le montant réellement dû peut être inférieur.</p>
+          <p><b>Modifications</b> — Un arrêt supplémentaire ou un changement de destination se décide avant le départ ; le nouveau montant vous est annoncé avant que vous l’acceptiez.</p>
           <p><b>Aéroport</b> — Communiquez votre numéro de vol : le chauffeur se cale sur l’heure d’atterrissage réelle.</p>
-          <p><b>Paiement</b> — Sur place, à la fin de la course. Facture au nom de votre société sur demande, à signaler à la réservation.</p>
+          <p><b>Paiement</b> — Sur place, à la fin de la course, sauf la part demandée à la réservation pour une longue distance. Facture au nom de votre société sur demande, à signaler à la réservation.</p>
           <p><b>Longues distances</b> — Pour une course de plus de 50 km ou dont le montant estimé dépasse 100 €, une provision égale à la moitié du montant estimé peut être demandée à la réservation, conformément à la réglementation bruxelloise.</p>
           <p><b>Annulation</b> — Prévenez le plus tôt possible, par WhatsApp ou par téléphone.</p>
         </div>
@@ -1411,10 +1420,6 @@ window.TARIFS = {
   
   if (window.MODE_CONTACT) {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Demander le prix";
-    
-    sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp s’ouvre avec votre demande : envoyez-la, votre chauffeur vous répond avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape. Pas WhatsApp ? Un SMS suffit."
-      : "Votre chauffeur vous répond sur WhatsApp avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape. Pas WhatsApp ? Un SMS suffit.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1546,7 +1551,7 @@ window.TARIFS = {
     var proche = departProche();
     d2.textContent = proche
       ? "Pour un départ dans moins de deux heures, appelez le " + "+32 471 98 44 01 : la réponse est immédiate."
-      : "Envoyez-la sur WhatsApp : votre chauffeur vous répond avec le prix, TVA comprise. Il ne peut pas augmenter.";
+      : "Envoyez-la sur WhatsApp : votre chauffeur vous répond avec le prix, TVA comprise. Ce prix ne peut pas augmenter.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");
@@ -1599,7 +1604,9 @@ window.TARIFS = {
       var o = document.createElement("option");
       o.value = iso(d);
       var lib = d.toLocaleDateString("fr-BE", { weekday: "short", day: "numeric", month: "short" });
-      o.textContent = i === 0 ? "Aujourd’hui, " + lib : (i === 1 ? "Demain, " + lib : lib);
+      
+      var jour = d.toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
+      o.textContent = i === 0 ? "Aujourd’hui, " + jour : (i === 1 ? "Demain, " + jour : lib);
       champDate.appendChild(o);
     }
     var sepH = document.documentElement.lang === "fr" ? " h " : ":";   
@@ -1640,9 +1647,42 @@ window.TARIFS = {
     var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
     if (l) l.textContent = vol ? "Heure d’atterrissage" : "Heure de prise en charge";
     e.textContent = vol ? "Choisissez l’heure d’atterrissage." : "Choisissez l’heure de prise en charge.";
+    noteBouton();
   };
+
+  
+  var DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches), parSms = false, etatNote = "";
+  function noteBouton(force) {
+    if (!window.MODE_CONTACT || (!force && !document.getElementById("resa").hidden)) return;
+    var m = document.querySelector('.mode[aria-selected="true"]'), heure = !!m && m.dataset.mode === "heure", proche = departProche(), vol = atterrit(), etat = [heure, proche, vol].join();
+    if (!force && etat === etatNote) return;
+    etatNote = etat;
+    var px = document.getElementById("note-prix");
+    if (px) { px.children[0].hidden = heure; px.children[1].hidden = !heure; }
+    var dire = function (t) { sortie.appendChild(document.createTextNode(t)); };
+    var lien = function (t, href) { var x = document.createElement("a"); x.href = href; x.textContent = t; sortie.appendChild(x); return x; };
+    sortie.textContent = "";
+    if (proche) {
+      dire(vol ? "Atterrissage dans moins de deux heures, ou déjà atterri ? Appelez le " : "Départ dans moins de deux heures ? Appelez le ");
+      lien("+32 471 98 44 01", "tel:+32471984401").setAttribute("data-appel", "");
+      dire(" : la réponse est immédiate.");
+    } else if (DOIGT) {
+      dire("WhatsApp s’ouvre avec votre demande : envoyez-la, votre chauffeur vous répond avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape. ");
+      dire("Pas de WhatsApp ? ");
+      lien("Un SMS suffit", "sms:+32471984401").addEventListener("click", function (e) {
+        e.preventDefault(); parSms = true;
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        parSms = false;
+      });
+      dire(".");
+    } else {
+      dire("Votre chauffeur vous répond sur WhatsApp avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape. ");
+      dire("Pas de WhatsApp ? Un SMS au +32 471 98 44 01 suffit.");
+    }
+  }
   ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
   window.libelleHeure();   
+  document.addEventListener("visibilitychange", function () { noteBouton(); });   
 
   
   function quand() { return dateLisible(champDate.value) + (atterrit() ? ", atterrissage à " : " à ") + champHeure.value; }
@@ -1686,8 +1726,7 @@ window.TARIFS = {
     var cle = window.recapDemande ? window.recapDemande() : "";
     if (cle && cle === derniere && Date.now() - ouvertA < 1500) return;   
     derniere = cle; ouvertA = Date.now();
-    if (window.MODE_CONTACT && !departProche() && window.matchMedia && window.matchMedia("(pointer:coarse)").matches)
-      document.getElementById("r-envoyer").click();
+    if (window.MODE_CONTACT && !departProche() && DOIGT) document.getElementById(parSms ? "r-sms" : "r-envoyer").click();
   }
 
   
@@ -1724,7 +1763,7 @@ window.TARIFS = {
 
   
   var noteDepart = sortie.innerHTML, CHAMPS = ["a", "b", "d", "h"];
-  window.remettreNote = function () { sortie.innerHTML = noteDepart; };
+  window.remettreNote = function () { if (window.MODE_CONTACT) noteBouton(true); else sortie.innerHTML = noteDepart; };
   function sansErreur(id) {
     var m = document.getElementById("err-" + id);
     m.hidden = true;
@@ -1747,7 +1786,7 @@ window.TARIFS = {
   window.sansErreurs = function () { CHAMPS.forEach(sansErreur); };
   CHAMPS.forEach(function (id) {
     ["input", "change"].forEach(function (ev) {
-      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); });
+      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); noteBouton(); });
     });
   });
 
@@ -1806,7 +1845,9 @@ window.TARIFS = {
     
     var depart = departChoisi();
     if (depart && depart.getTime() < Date.now()) {
-      erreur("d", "Cette date est déjà passée. Choisissez le moment de votre départ.");
+      
+      erreur("d", atterrit() ? "Cette heure est déjà passée. Déjà atterri ? Appelez le +32 471 98 44 01 : la réponse est immédiate."
+                             : "Cette date est déjà passée. Choisissez le moment de votre départ.");
       return;
     }
     
@@ -1898,6 +1939,7 @@ window.TARIFS = {
 document.getElementById("y").textContent = new Date().getFullYear();
 document.querySelectorAll(".mode").forEach(function (b) {
   b.addEventListener("click", function () {
+    if (b.getAttribute("aria-selected") === "true") return;   
     document.querySelectorAll(".mode").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
     b.setAttribute("aria-selected", "true");
     var horaire = b.dataset.mode === "heure";
@@ -1907,16 +1949,17 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (window.libelleHeure) window.libelleHeure();
     var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
     document.getElementById("err-b").textContent = horaire ? "Indiquez la durée souhaitée en heures (par exemple 3 heures)." : "Indiquez la destination.";
-    var i = dest.querySelector("input");
+    var i = dest.querySelector("input"), co = document.getElementById(i.id + "-coord"), garde = i.garde || (i.garde = {});
+    garde[horaire ? "trajet" : "heure"] = [i.value, co ? co.value : ""];   
+    var avant = garde[b.dataset.mode] || ["", ""];
     i.placeholder = horaire ? "3 heures, 5 heures…" : "Adresse, aéroport, hôtel…";
-    i.value = "";
+    i.value = avant[0];
     
     i.dataset.pasDAdresse = horaire ? "1" : "";
     var li = document.getElementById("ac-" + i.id);
     if (li) { li.hidden = true; li.innerHTML = ""; }
     i.setAttribute("aria-expanded", "false");
-    var co = document.getElementById(i.id + "-coord");
-    if (co) co.value = "";
+    if (co) co.value = avant[1];
     
     var out = document.getElementById("out");
     if (window.remettreNote) window.remettreNote(); else if (out) out.innerHTML = "";   
@@ -2359,9 +2402,9 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
 (function () {
   var EPINGLES = [
-    { nom:"Aéroport de Bruxelles-National (Zaventem)", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
+    { nom:"Aéroport de Zaventem", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
       mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
-    { nom:"Aéroport de Charleroi (CRL)", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
+    { nom:"Aéroport de Charleroi", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
       mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
     { nom:"Gare de Bruxelles-Midi", det:"Saint-Gilles · Eurostar, TGV", lat:50.8358, lon:4.3363,
       mots:"midi zuid gare eurostar thalys train bruxelles" },
@@ -2398,7 +2441,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var it = null;
     for (var k = 0; k < EPINGLES.length; k++) { if (re.test(EPINGLES[k].det)) { it = EPINGLES[k]; break; } }
     var b = document.getElementById("b"), bc = document.getElementById("b-coord");
-    if (!it || !b || !bc || b.value) return false;
+    if (!it || !b || !bc || b.value || b.dataset.pasDAdresse === "1") return false;   
     b.value = it.nom;
     bc.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
     return true;

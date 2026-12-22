@@ -367,7 +367,11 @@ section{padding-block:var(--s-7xl)}
 .fld label.req{display:flex;gap:3px}
 .fld label.req .lib{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
-@media (min-width:1024px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} }
+
+@media (min-width:1023.02px) and (max-width:1239px){ .bk-grid{gap:var(--s-md)} .fld label{font-size:13px;letter-spacing:0} .fld input::placeholder{font-size:14px;letter-spacing:0}
+  .fld select{padding-right:22px;background-size:20px 20px;letter-spacing:0} }
+@media (min-width:1023.02px) and (max-width:1119px){ .fld:has(#a),.fld:has(#b){flex-grow:.93} .fld:has(#d){flex-grow:1.13} .fld:has(#h){flex-grow:1.01} }   
+@media (min-width:1239.02px){ .fld input::placeholder{font-size:15px;letter-spacing:0} }
 .bk-oblig{position:absolute;top:4px;left:var(--s-lg);margin:0;font-size:12px;line-height:16px;letter-spacing:.25px;color:#fff}
 @media (max-width:1023px){ .bk-oblig{top:var(--s-md);left:auto;right:var(--s-md);line-height:24px} .fld label[for="a"]{max-width:calc(100% - 5.1em)} }
 @media (max-width:359px){ .bk-oblig{position:static;line-height:16px} .fld label[for="a"]{max-width:none} }
@@ -394,7 +398,10 @@ section{padding-block:var(--s-7xl)}
 .fld select option{color:#0f1319;background:#fff}
 .bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
 .bk-note.retour{margin-top:-8px}   
-.booking:has(#resa:not([hidden])) .retour{display:none}
+.booking:has(#resa:not([hidden])) :is(.retour,.prix-court){display:none}
+
+.bk-note.prix-court{color:#fff;font-weight:500;margin-bottom:-8px;text-wrap:balance}
+.bk-note a{color:#fff;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 2px;margin:-12px -2px}   
 
 @media (max-width:1023px){
   
@@ -791,6 +798,7 @@ footer .logo{color:var(--ink)}
 
 .fld .aide{font-size:12px;line-height:16px;letter-spacing:.25px;color:#ffd79a;margin-top:2px}
 .fld .aide[hidden]{display:none}
+#aide-tel{color:#d5d9dc}   
 
 .fld .err{font-size:12px;line-height:16px;letter-spacing:.25px;font-weight:500;color:#ffb8b0;margin-top:2px}
 .fld .err[hidden]{display:none}
@@ -968,7 +976,7 @@ footer .logo{color:var(--ink)}
           <input type="hidden" name="depart_coord" id="a-coord">
           <button type="button" class="effacer" aria-label="Wissen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 17.24 12 12m5.24-5.24L12 12m0 0L6.76 6.76M12 12l5.24 5.24"/></svg></button>
           <ul class="ac" id="ac-a" role="listbox" aria-label="Suggesties" hidden></ul>
-          <span class="aide" id="aide-a" hidden>Voeg uw huisnummer toe indien gewenst.</span>
+          <span class="aide" id="aide-a" hidden>Voeg het huisnummer toe indien gewenst.</span>
           <span class="err" id="err-a" hidden>Vul het ophaaladres in.</span>
         </div>
         <div class="fld" id="fld-dest">
@@ -979,7 +987,7 @@ footer .logo{color:var(--ink)}
           <input type="hidden" name="destination_coord" id="b-coord">
           <button type="button" class="effacer" aria-label="Wissen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 17.24 12 12m5.24-5.24L12 12m0 0L6.76 6.76M12 12l5.24 5.24"/></svg></button>
           <ul class="ac" id="ac-b" role="listbox" aria-label="Suggesties" hidden></ul>
-          <span class="aide" id="aide-b" hidden>Voeg uw huisnummer toe indien gewenst.</span>
+          <span class="aide" id="aide-b" hidden>Voeg het huisnummer toe indien gewenst.</span>
           <span class="err" id="err-b" hidden>Vul de bestemming in.</span>
         </div>
         <div class="fld">
@@ -996,6 +1004,7 @@ footer .logo{color:var(--ink)}
           <button class="btn" type="submit">Prijs aanvragen</button>
         </div>
       </div>
+      <p class="bk-note prix-court" id="note-prix"><span>In de stad&nbsp;30&nbsp;tot&nbsp;45&nbsp;€, Zaventem&nbsp;40&nbsp;tot&nbsp;49&nbsp;€, Charleroi&nbsp;100&nbsp;tot&nbsp;130&nbsp;€, btw&nbsp;inbegrepen</span><span hidden>Per uur: 45&nbsp;€ per uur, minstens&nbsp;3 uur, btw&nbsp;inbegrepen</span></p>
       <p class="bk-note" id="out">Het bedrag wordt u vóór de reservatie meegedeeld. In deze stap betaalt u niets.</p>
       <p class="bk-note retour" id="note-retour">Heen en terug? Zet de datum en het uur van de terugrit in uw WhatsApp-bericht.</p>
 
@@ -1012,7 +1021,7 @@ footer .logo{color:var(--ink)}
           <summary>Voeg uw naam, telefoonnummer of opmerkingen toe <span style="opacity:.6">(optioneel)</span></summary>
           <div class="ligne">
             <div class="fld"><label for="r-nom">Uw naam <span style="opacity:.6">(optioneel)</span></label><input id="r-nom" placeholder="Voor- en achternaam" autocomplete="name"></div>
-            <div class="fld"><label for="r-tel">Uw telefoonnummer <span style="opacity:.6">(optioneel)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel"></div>
+            <div class="fld"><label for="r-tel">Uw telefoonnummer <span style="opacity:.6">(optioneel)</span></label><input id="r-tel" type="tel" placeholder="+32 …" autocomplete="tel" aria-describedby="aide-tel"><span class="aide" id="aide-tel">Buitenlands nummer: begin met +.</span></div>
             
             <div class="fld"><label for="r-vol">Opmerkingen <span style="opacity:.6">(optioneel)</span></label><input id="r-vol" placeholder="Vluchtnr., bagage, gebouw…" autocomplete="off"></div>
           </div>
@@ -1042,7 +1051,7 @@ footer .logo{color:var(--ink)}
     </ul></div>
     <p class="prix-n">Prijs voor een enkele rit, per wagen, tot vier passagiers met hun bagage. Het exacte bedrag, voor deze ritten of elk ander adres, wordt u meegedeeld vóór u reserveert.</p>
   </div>
-  <p style="margin:0"><a href="#reserver" class="btn">Vraag de prijs van mijn rit</a></p>
+  <p style="margin:0"><a href="#reserver" class="btn">Prijs van mijn rit aanvragen</a></p>
 </div></section>
 
 
@@ -1057,14 +1066,14 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Zaventem · Charleroi</p>
           <h3>Luchthavenvervoer</h3>
-          <p>Heen en terug. Als u landt, is één uur wachttijd inbegrepen, ook als uw vlucht vertraging heeft.</p>
+          <p>Zowel heen als terug. Bij uw aankomst is één uur wachttijd inbegrepen vanaf de werkelijke landing, ook als uw vlucht vertraging heeft.</p>
         </div>
       </article>
       <article class="card">
         <div class="bd">
           <p class="tag">Parijs · Amsterdam · Rijsel</p>
           <h3>Lange afstand</h3>
-          <p>Een maximumbedrag dat vóór vertrek wordt meegedeeld, btw inbegrepen. Bij aankomst komt er niets bij.</p>
+          <p>Een maximumbedrag dat u kent vóór u reserveert, btw inbegrepen. Voor de gevraagde rit komt er niets bij.</p>
         </div>
       </article>
       <article class="card">
@@ -1099,7 +1108,7 @@ footer .logo{color:var(--ink)}
       <div class="list">
         <div><h3>Dezelfde chauffeur</h3><p>Geen platform, geen onbekende die opdaagt. U weet wie er komt, en hij weet waar u naartoe moet.</p></div>
         <div><h3>Stilte, als u dat wilt</h3><p>Sommigen willen praten, anderen een telefoongesprek afronden of twintig minuten slapen. We passen ons aan, zonder het u twee keer te vragen.</p></div>
-        <div><h3>Een propere wagen, elke rit</h3><p>Interieur gereinigd tussen twee klanten, water bij de hand, opladers. Het detail dat telt om vijf uur ’s morgens.</p></div>
+        <div><h3>Een propere wagen, bij elke rit</h3><p>Interieur gereinigd tussen twee klanten, water bij de hand, opladers. Het detail dat telt om vijf uur ’s morgens.</p></div>
       </div>
     </div>
   </div>
@@ -1130,7 +1139,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-creme">
         <figcaption>
           <h3>Het bedrag verandert niet.</h3>
-          <p>Het bedrag dat bij de reservatie wordt meegedeeld, is een maximum. U betaalt nooit meer, ook niet in de file.</p>
+          <p>Het bedrag dat bij de reservatie wordt meegedeeld, is een maximum. Voor de gevraagde rit betaalt u nooit meer, ook niet in de file.</p>
         </figcaption>
       </figure>
     </div>
@@ -1243,7 +1252,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Wat als mijn vlucht vertraging heeft?</summary>
-      <div class="a"><p>Zet uw vluchtnummer in het WhatsApp-bericht: we volgen de werkelijke aankomst. De chauffeur richt zich naar het effectieve landingsuur, niet naar dat op uw ticket. Eén uur wachttijd is inbegrepen; daarna wordt de wachttijd aangerekend.</p></div>
+      <div class="a"><p>Zet uw vluchtnummer in het WhatsApp-bericht: we volgen de werkelijke aankomst. De chauffeur richt zich naar het effectieve landingsuur, niet naar dat op uw ticket. Het inbegrepen uur wachttijd begint pas dan; daarna wordt de wachttijd aangerekend.</p></div>
     </details>
     <details>
       <summary>Kan de prijs achteraf nog veranderen?</summary>
@@ -1251,7 +1260,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Hoe betaal ik?</summary>
-      <div class="a"><p>Ter plaatse, op het einde van de rit. Een factuur op naam van uw bedrijf wordt op eenvoudig verzoek opgemaakt; meld het bij de reservatie.</p></div>
+      <div class="a"><p>Ter plaatse, op het einde van de rit. Boven 50 km of 100 € kan bij de reservatie de helft worden gevraagd: de chauffeur zegt het u samen met de prijs. Een factuur op naam van uw bedrijf wordt op eenvoudig verzoek opgemaakt; meld het bij de reservatie.</p></div>
     </details>
     <details>
       <summary>Rijdt u ook buiten Brussel?</summary>
@@ -1291,10 +1300,10 @@ footer .logo{color:var(--ink)}
         <summary>Reservatievoorwaarden</summary>
         <div class="a">
           <p><b>Reservatie</b> — Een rit is gereserveerd zodra de chauffeur die aan u heeft bevestigd, via WhatsApp of telefonisch. Een verstuurde aanvraag is nog geen reservatie.</p>
-          <p><b>Bedrag</b> — Het meegedeelde bedrag is een maximum, incl. btw. Het kan niet stijgen, ook niet bij file. Is de rit korter dan voorzien, dan kan het werkelijk verschuldigde bedrag lager liggen.</p>
-          <p><b>Wijzigingen</b> — Een extra stop of een andere bestemming wordt vóór vertrek afgesproken; het bedrag wordt dan opnieuw meegedeeld vóór het wordt aanvaard.</p>
+          <p><b>Bedrag</b> — Voor de gevraagde rit is het meegedeelde bedrag een maximum, incl. btw. Het kan niet stijgen, ook niet bij file. Is de rit korter dan voorzien, dan kan het werkelijk verschuldigde bedrag lager liggen.</p>
+          <p><b>Wijzigingen</b> — Een extra stop of een andere bestemming wordt vóór vertrek afgesproken; u krijgt het nieuwe bedrag vóór u het aanvaardt.</p>
           <p><b>Luchthaven</b> — Geef uw vluchtnummer door: de chauffeur richt zich naar het werkelijke landingsuur.</p>
-          <p><b>Betaling</b> — Ter plaatse, op het einde van de rit. Factuur op naam van uw bedrijf op aanvraag; meld het bij de reservatie.</p>
+          <p><b>Betaling</b> — Ter plaatse, op het einde van de rit, behalve een eventueel voorschot bij de reservatie van een lange afstand. Factuur op naam van uw bedrijf op aanvraag; meld het bij de reservatie.</p>
           <p><b>Lange afstanden</b> — Voor een rit van meer dan 50 km of waarvan het geraamde bedrag hoger ligt dan 100 €, kan bij de reservatie een voorschot van de helft van het geraamde bedrag worden gevraagd, overeenkomstig de Brusselse regelgeving.</p>
           <p><b>Annulering</b> — Verwittig ons zo vroeg mogelijk, via WhatsApp of telefonisch.</p>
         </div>
@@ -1415,10 +1424,6 @@ window.TARIFS = {
   
   if (window.MODE_CONTACT) {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Prijs aanvragen";
-    
-    sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp opent met uw aanvraag: verstuur ze en uw chauffeur antwoordt met de prijs. Snel antwoord, ook ’s avonds. In deze stap betaalt u niets. Geen WhatsApp? Een sms volstaat."
-      : "Uw chauffeur antwoordt via WhatsApp met de prijs. Snel antwoord, ook ’s avonds. In deze stap betaalt u niets. Geen WhatsApp? Een sms volstaat.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1550,7 +1555,7 @@ window.TARIFS = {
     var proche = departProche();
     d2.textContent = proche
       ? "Vertrekt u binnen de twee uur, bel dan " + "+32 471 98 44 01: u krijgt meteen antwoord."
-      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Die kan niet stijgen.";
+      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Die prijs kan niet stijgen.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");
@@ -1603,7 +1608,9 @@ window.TARIFS = {
       var o = document.createElement("option");
       o.value = iso(d);
       var lib = d.toLocaleDateString("nl-BE", { weekday: "short", day: "numeric", month: "short" });
-      o.textContent = i === 0 ? "Vandaag, " + lib : (i === 1 ? "Morgen, " + lib : lib);
+      
+      var jour = d.toLocaleDateString("nl-BE", { day: "numeric", month: "short" });
+      o.textContent = i === 0 ? "Vandaag, " + jour : (i === 1 ? "Morgen, " + jour : lib);
       champDate.appendChild(o);
     }
     var sepH = document.documentElement.lang === "fr" ? " h " : ":";   
@@ -1644,9 +1651,42 @@ window.TARIFS = {
     var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
     if (l) l.textContent = vol ? "Landingsuur" : "Ophaaluur";
     e.textContent = vol ? "Kies het landingsuur." : "Kies het ophaaluur.";
+    noteBouton();
   };
+
+  
+  var DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches), parSms = false, etatNote = "";
+  function noteBouton(force) {
+    if (!window.MODE_CONTACT || (!force && !document.getElementById("resa").hidden)) return;
+    var m = document.querySelector('.mode[aria-selected="true"]'), heure = !!m && m.dataset.mode === "heure", proche = departProche(), vol = atterrit(), etat = [heure, proche, vol].join();
+    if (!force && etat === etatNote) return;
+    etatNote = etat;
+    var px = document.getElementById("note-prix");
+    if (px) { px.children[0].hidden = heure; px.children[1].hidden = !heure; }
+    var dire = function (t) { sortie.appendChild(document.createTextNode(t)); };
+    var lien = function (t, href) { var x = document.createElement("a"); x.href = href; x.textContent = t; sortie.appendChild(x); return x; };
+    sortie.textContent = "";
+    if (proche) {
+      dire(vol ? "Landt u binnen de twee uur, of bent u al geland? Bel " : "Vertrekt u binnen de twee uur? Bel ");
+      lien("+32 471 98 44 01", "tel:+32471984401").setAttribute("data-appel", "");
+      dire(": u krijgt meteen antwoord.");
+    } else if (DOIGT) {
+      dire("WhatsApp opent met uw aanvraag: verstuur ze en uw chauffeur antwoordt met de prijs. Snel antwoord, ook ’s avonds. In deze stap betaalt u niets. ");
+      dire("Geen WhatsApp? ");
+      lien("Een sms volstaat", "sms:+32471984401").addEventListener("click", function (e) {
+        e.preventDefault(); parSms = true;
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        parSms = false;
+      });
+      dire(".");
+    } else {
+      dire("Uw chauffeur antwoordt via WhatsApp met de prijs. Snel antwoord, ook ’s avonds. In deze stap betaalt u niets. ");
+      dire("Geen WhatsApp? Een sms naar +32 471 98 44 01 volstaat.");
+    }
+  }
   ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
   window.libelleHeure();   
+  document.addEventListener("visibilitychange", function () { noteBouton(); });   
 
   
   function quand() { return dateLisible(champDate.value) + (atterrit() ? ", landing om " : " om ") + champHeure.value; }
@@ -1690,8 +1730,7 @@ window.TARIFS = {
     var cle = window.recapDemande ? window.recapDemande() : "";
     if (cle && cle === derniere && Date.now() - ouvertA < 1500) return;   
     derniere = cle; ouvertA = Date.now();
-    if (window.MODE_CONTACT && !departProche() && window.matchMedia && window.matchMedia("(pointer:coarse)").matches)
-      document.getElementById("r-envoyer").click();
+    if (window.MODE_CONTACT && !departProche() && DOIGT) document.getElementById(parSms ? "r-sms" : "r-envoyer").click();
   }
 
   
@@ -1728,7 +1767,7 @@ window.TARIFS = {
 
   
   var noteDepart = sortie.innerHTML, CHAMPS = ["a", "b", "d", "h"];
-  window.remettreNote = function () { sortie.innerHTML = noteDepart; };
+  window.remettreNote = function () { if (window.MODE_CONTACT) noteBouton(true); else sortie.innerHTML = noteDepart; };
   function sansErreur(id) {
     var m = document.getElementById("err-" + id);
     m.hidden = true;
@@ -1751,7 +1790,7 @@ window.TARIFS = {
   window.sansErreurs = function () { CHAMPS.forEach(sansErreur); };
   CHAMPS.forEach(function (id) {
     ["input", "change"].forEach(function (ev) {
-      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); });
+      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); noteBouton(); });
     });
   });
 
@@ -1810,7 +1849,9 @@ window.TARIFS = {
     
     var depart = departChoisi();
     if (depart && depart.getTime() < Date.now()) {
-      erreur("d", "Deze datum is al voorbij. Kies het moment van uw vertrek.");
+      
+      erreur("d", atterrit() ? "Dit uur is al voorbij. Al geland? Bel +32 471 98 44 01: u krijgt meteen antwoord."
+                             : "Deze datum is al voorbij. Kies het moment van uw vertrek.");
       return;
     }
     
@@ -1902,6 +1943,7 @@ window.TARIFS = {
 document.getElementById("y").textContent = new Date().getFullYear();
 document.querySelectorAll(".mode").forEach(function (b) {
   b.addEventListener("click", function () {
+    if (b.getAttribute("aria-selected") === "true") return;   
     document.querySelectorAll(".mode").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
     b.setAttribute("aria-selected", "true");
     var horaire = b.dataset.mode === "heure";
@@ -1911,16 +1953,17 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (window.libelleHeure) window.libelleHeure();
     var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
     document.getElementById("err-b").textContent = horaire ? "Vul de gewenste duur in uren in (bijvoorbeeld 3 uur)." : "Vul de bestemming in.";
-    var i = dest.querySelector("input");
+    var i = dest.querySelector("input"), co = document.getElementById(i.id + "-coord"), garde = i.garde || (i.garde = {});
+    garde[horaire ? "trajet" : "heure"] = [i.value, co ? co.value : ""];   
+    var avant = garde[b.dataset.mode] || ["", ""];
     i.placeholder = horaire ? "3 uur, 5 uur…" : "Adres, luchthaven, hotel…";
-    i.value = "";
+    i.value = avant[0];
     
     i.dataset.pasDAdresse = horaire ? "1" : "";
     var li = document.getElementById("ac-" + i.id);
     if (li) { li.hidden = true; li.innerHTML = ""; }
     i.setAttribute("aria-expanded", "false");
-    var co = document.getElementById(i.id + "-coord");
-    if (co) co.value = "";
+    if (co) co.value = avant[1];
     
     var out = document.getElementById("out");
     if (window.remettreNote) window.remettreNote(); else if (out) out.innerHTML = "";   
@@ -2363,9 +2406,9 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
 (function () {
   var EPINGLES = [
-    { nom:"Luchthaven Brussel-Nationaal (Zaventem)", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
+    { nom:"Luchthaven Zaventem", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
       mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
-    { nom:"Luchthaven Charleroi (CRL)", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
+    { nom:"Luchthaven Charleroi", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
       mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
     { nom:"Station Brussel-Zuid", det:"Sint-Gillis · Eurostar, TGV", lat:50.8358, lon:4.3363,
       mots:"midi zuid gare eurostar thalys train bruxelles" },
@@ -2402,7 +2445,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var it = null;
     for (var k = 0; k < EPINGLES.length; k++) { if (re.test(EPINGLES[k].det)) { it = EPINGLES[k]; break; } }
     var b = document.getElementById("b"), bc = document.getElementById("b-coord");
-    if (!it || !b || !bc || b.value) return false;
+    if (!it || !b || !bc || b.value || b.dataset.pasDAdresse === "1") return false;   
     b.value = it.nom;
     bc.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
     return true;
@@ -2592,7 +2635,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     function aideLibre() {
       var li0 = document.createElement("li");
       li0.className = "libre";
-      li0.textContent = "Nummer niet gevonden? Kies de straat en voeg daarna uw huisnummer toe.";
+      li0.textContent = "Nummer niet gevonden? Kies de straat en voeg daarna het huisnummer toe.";
       liste.appendChild(li0);
     }
     function afficher(res, avecNumero) {
