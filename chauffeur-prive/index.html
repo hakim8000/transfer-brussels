@@ -389,6 +389,8 @@ section{padding-block:var(--s-7xl)}
 .fld select:focus{box-shadow:inset 0 -2px 0 0 var(--blue)}
 .fld select option{color:#0f1319;background:#fff}
 .bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
+.bk-note.retour{margin-top:-8px}   
+.booking:has(#resa:not([hidden])) .retour{display:none}
 
 @media (max-width:1023px){
   
@@ -909,6 +911,18 @@ footer .logo{color:var(--ink)}
 .zgrp{margin-top:32px}
 .zgrp h3{font-size:18px;line-height:26px;margin:0}
 @media (max-width:1023px){.zones{gap:6px}.zones span{padding:6px 12px;font-size:13px}}
+
+
+.prix{margin:0 0 22px;padding:16px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04);font-size:16px;line-height:24px;letter-spacing:.15px}
+.prix p{margin:0;max-width:none}
+.prix .prix-t{font-size:18px;line-height:26px;font-weight:600}
+.prix-g{margin-top:14px}
+.prix-g>p{font-size:15px;line-height:22px;font-weight:500;color:var(--grey-d)}
+.prix ul{list-style:none;margin:4px 0 0;padding:0}
+.prix li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid rgba(15,19,25,.14)}
+.prix li b{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prix .prix-n{margin-top:14px;font-size:15px;line-height:22px}
+@media (min-width:700px){ .prix ul.deux{columns:2;column-gap:36px} .prix ul.deux li{break-inside:avoid} }
 </style>
 </head>
 <body>
@@ -976,6 +990,7 @@ footer .logo{color:var(--ink)}
         </div>
       </div>
       <p class="bk-note" id="out">Le prix vous est annoncé avant de réserver. Aucun paiement à cette étape.</p>
+      <p class="bk-note retour" id="note-retour">Aller-retour&nbsp;? Ajoutez la date et l’heure du retour dans le message WhatsApp.</p>
 
       <div class="resa" id="resa" hidden>
         
@@ -1218,7 +1233,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Que se passe-t-il si mon vol a du retard&nbsp;?</summary>
-      <div class="a"><p>Le numéro de vol est demandé à la réservation et l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet.</p></div>
+      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp : l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet.</p></div>
     </details>
     <details>
       <summary>Le prix peut-il changer après&nbsp;?</summary>
@@ -1392,8 +1407,8 @@ window.TARIFS = {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Demander le prix";
     
     sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp s’ouvre avec votre demande : envoyez-la, votre chauffeur vous répond avec le prix. Aucun paiement à cette étape."
-      : "Votre chauffeur vous répond sur WhatsApp avec le prix. Aucun paiement à cette étape.";
+      ? "WhatsApp s’ouvre avec votre demande : envoyez-la, votre chauffeur vous répond avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape."
+      : "Votre chauffeur vous répond sur WhatsApp avec le prix. Réponse rapide, même en soirée. Aucun paiement à cette étape.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1610,7 +1625,21 @@ window.TARIFS = {
   function departProche() { var d = departChoisi(); return !!d && d.getTime() - Date.now() < 120 * 60 * 1000; }
 
   
-  function quand() { return dateLisible(champDate.value) + " à " + champHeure.value; }
+  function atterrit() {
+    var m = document.querySelector('.mode[aria-selected="true"]'), a = document.getElementById("a").value;
+    return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
+      && !/[oô]tel\b|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
+  }
+  window.libelleHeure = function () {
+    var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
+    if (l) l.textContent = vol ? "Heure d’atterrissage" : "Heure de prise en charge";
+    e.textContent = vol ? "Choisissez l’heure d’atterrissage." : "Choisissez l’heure de prise en charge.";
+  };
+  ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
+  window.libelleHeure();   
+
+  
+  function quand() { return dateLisible(champDate.value) + (atterrit() ? ", atterrissage à " : " à ") + champHeure.value; }
   function recapTrajet() {
     var a = document.getElementById("a").value.trim(), b = document.getElementById("b").value.trim();
     return a && b ? a + " → " + b + " · " + quand() : "";
@@ -1869,6 +1898,8 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var dest = document.getElementById("fld-dest");
     dest.querySelector(".lib").textContent = horaire ? "Durée souhaitée" : "Destination";
     if (window.sansErreurs) window.sansErreurs();
+    if (window.libelleHeure) window.libelleHeure();
+    var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
     document.getElementById("err-b").textContent = horaire ? "Indiquez la durée souhaitée en heures (par exemple 3 heures)." : "Indiquez la destination.";
     var i = dest.querySelector("input");
     i.placeholder = horaire ? "3 heures, 5 heures…" : "Adresse, aéroport, hôtel…";
@@ -2352,6 +2383,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (!it || !a || !ac || a.value) return false;
     a.value = it.nom;
     ac.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
+    if (window.libelleHeure) window.libelleHeure();
     return true;
   };
   window.preremplir = function (code) {
@@ -2534,6 +2566,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
         input.value = it.nom + (it.det ? ", " + it.det.split(",")[0] : "");
         input.dataset.sansNumero = "1";
         if (aide) aide.hidden = false;
+        if (window.libelleHeure) window.libelleHeure();
         fermer();
         try { input.setSelectionRange(it.nom.length, it.nom.length); } catch (e) {}
         input.focus();
@@ -2542,6 +2575,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
       input.value = it.nom + (it.det ? " — " + it.det.split(",")[0] : "");
       input.dataset.sansNumero = "";
       if (aide) aide.hidden = true;
+      if (window.libelleHeure) window.libelleHeure();
       fermer();
     }
     
@@ -2595,7 +2629,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     
     var effacer = input.parentNode.querySelector(".effacer");
     function majCroix() { if (effacer) effacer.hidden = !input.value; }
-    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); fermer(); input.focus(); });
+    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
     majCroix();
 
     input.addEventListener("input", function () {

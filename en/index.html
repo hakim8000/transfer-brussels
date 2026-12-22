@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0f1319">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Brussels taxi by reservation | Transfer Brussels">
-<meta property="og:description" content="Private taxi in Brussels by reservation: airports, stations, long distance. City rides 30 to 45 €, airport 40 to 49 €, VAT included, by address.">
+<meta property="og:description" content="Private taxi in Brussels by reservation: airports, stations, long distance. City rides €30 to €45, airport €40 to €49, VAT included.">
 <meta property="og:locale" content="en_GB">
 <link rel="alternate" hreflang="fr" href="https://transfer.brussels/">
 <link rel="alternate" hreflang="en" href="https://transfer.brussels/en/">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="robots" content="index,follow">
-<meta name="description" content="Private taxi in Brussels by reservation: airports, stations, long distance. City rides 30 to 45 €, airport 40 to 49 €, VAT included, by address.">
+<meta name="description" content="Private taxi in Brussels by reservation: airports, stations, long distance. City rides €30 to €45, airport €40 to €49, VAT included.">
 <title>Brussels taxi by reservation | Transfer Brussels</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -390,6 +390,8 @@ section{padding-block:var(--s-7xl)}
 .fld select:focus{box-shadow:inset 0 -2px 0 0 var(--blue)}
 .fld select option{color:#0f1319;background:#fff}
 .bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
+.bk-note.retour{margin-top:-8px}   
+.booking:has(#resa:not([hidden])) .retour{display:none}
 
 @media (max-width:1023px){
   
@@ -910,6 +912,18 @@ footer .logo{color:var(--ink)}
 .zgrp{margin-top:32px}
 .zgrp h3{font-size:18px;line-height:26px;margin:0}
 @media (max-width:1023px){.zones{gap:6px}.zones span{padding:6px 12px;font-size:13px}}
+
+
+.prix{margin:0 0 22px;padding:16px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04);font-size:16px;line-height:24px;letter-spacing:.15px}
+.prix p{margin:0;max-width:none}
+.prix .prix-t{font-size:18px;line-height:26px;font-weight:600}
+.prix-g{margin-top:14px}
+.prix-g>p{font-size:15px;line-height:22px;font-weight:500;color:var(--grey-d)}
+.prix ul{list-style:none;margin:4px 0 0;padding:0}
+.prix li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid rgba(15,19,25,.14)}
+.prix li b{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prix .prix-n{margin-top:14px;font-size:15px;line-height:22px}
+@media (min-width:700px){ .prix ul.deux{columns:2;column-gap:36px} .prix ul.deux li{break-inside:avoid} }
 </style>
 </head>
 <body>
@@ -977,6 +991,7 @@ footer .logo{color:var(--ink)}
         </div>
       </div>
       <p class="bk-note" id="out">Your fare is given to you before you book. No payment at this stage.</p>
+      <p class="bk-note retour" id="note-retour">Return trip? Add the return date and time to your WhatsApp message.</p>
 
       <div class="resa" id="resa" hidden>
         
@@ -1001,7 +1016,22 @@ footer .logo{color:var(--ink)}
   </div>
 </section>
 <section class="blanc"><div class="wrap" style="padding-block:28px;max-width:760px">
-  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Guide prices, VAT included, by address and time:</b> city rides 30 to 45&nbsp;€ · Brussels Airport (Zaventem) 40 to 49&nbsp;€ · Charleroi Airport 100 to 130&nbsp;€ · stations to a Brussels address 30 to 40&nbsp;€. From the southern outskirts (Halle, Rhode-Saint-Genèse, Linkebeek…): Brussels centre 35 to 65&nbsp;€, Brussels Airport 50 to 95&nbsp;€, Charleroi Airport 95 to 120&nbsp;€. Up to four passengers and their luggage, same price. The exact fare is given to you before you book.</p>
+  <div class="prix">
+    <p class="prix-t">Guide prices, VAT included, depending on address and time</p>
+    <div class="prix-g"><p>From Brussels</p><ul>
+      <li><span>City rides</span> <b>€30 to €45</b></li>
+      <li><span>Brussels Airport (Zaventem)</span> <b>€40 to €49</b></li>
+      <li><span>Charleroi Airport</span> <b>€100 to €130</b></li>
+      <li><span>Station to a city address</span> <b>€30 to €40</b></li>
+      <li><span>By the hour (3-hour minimum)</span> <b>€45 per hour</b></li>
+    </ul></div>
+    <div class="prix-g"><p>From the southern outskirts (Halle, Rhode-Saint-Genèse, Linkebeek…)</p><ul>
+      <li><span>Brussels centre</span> <b>€35 to €65</b></li>
+      <li><span>Brussels Airport (Zaventem)</span> <b>€50 to €95</b></li>
+      <li><span>Charleroi Airport</span> <b>€95 to €120</b></li>
+    </ul></div>
+    <p class="prix-n">One-way price per car, for up to four passengers and their luggage. The exact fare is given to you before you book.</p>
+  </div>
   <p style="margin:0"><a href="#reserver" class="btn">Ask for the price of my journey</a></p>
 </div></section>
 
@@ -1029,7 +1059,7 @@ footer .logo{color:var(--ink)}
       </article>
       <article class="card">
         <div class="bd">
-          <p class="tag">Midi · Central · Clinics</p>
+          <p class="tag">Brussels-Midi · Central · Hospitals</p>
           <h3>Stations and appointments</h3>
           <p>The chauffeur is waiting on site. Nobody to look for on the way out: you get in.</p>
         </div>
@@ -1102,7 +1132,7 @@ footer .logo{color:var(--ink)}
     <div class="head repli-piliers"><h2 class="lg">What you can count on.</h2></div>
     <div class="pillars stagger">
       <div class="pillar">
-        <h3>The time, kept</h3><p>The chauffeur sets off early and arrives before you. The only promise that matters when you have a flight to catch.</p>
+        <h3>Always on time</h3><p>The chauffeur sets off early and arrives before you. The only promise that matters when you have a flight to catch.</p>
       </div>
       <div class="pillar">
         <h3>The fare, upfront</h3><p>The maximum fare is quoted to you before you confirm, VAT included. It cannot go up on the way.</p>
@@ -1159,7 +1189,7 @@ footer .logo{color:var(--ink)}
   <div class="wrap">
     <div class="head reveal">
       <h2>Areas we serve.</h2>
-      <p>Pick-ups in Brussels, its outskirts and at Zaventem and Charleroi airports, by reservation. These are the most requested destinations: the driver gives you the fare for any address, even one not listed here.</p><p style="margin-top:14px"><b>Detailed pages&nbsp;:</b> <a href="/en/taxi-zaventem/">Zaventem airport taxi</a> · <a href="/en/taxi-charleroi/">Charleroi airport taxi</a> · <a href="/en/longue-distance/">Long-distance taxi</a> · <a href="/en/charleroi-airport-to-brussels/">Charleroi Airport to Brussels</a> · <a href="/en/chauffeur-prive/">Private driver by the hour</a></p>
+      <p>Pick-ups in Brussels, its outskirts and at Zaventem and Charleroi airports, by reservation. These are the most requested destinations: the driver gives you the fare for any address, even one not listed here.</p><p style="margin-top:14px"><b>Detailed pages:</b> <a href="/en/taxi-zaventem/">Zaventem airport taxi</a> · <a href="/en/taxi-charleroi/">Charleroi airport taxi</a> · <a href="/en/longue-distance/">Long-distance taxi</a> · <a href="/en/charleroi-airport-to-brussels/">Charleroi Airport to Brussels</a> · <a href="/en/chauffeur-prive/">Private driver by the hour</a></p>
     </div>
 
     <div class="zgrp reveal">
@@ -1203,7 +1233,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>What happens if my flight is delayed?</summary>
-      <div class="a"><p>Your flight number is taken at booking and the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket.</p></div>
+      <div class="a"><p>Add your flight number to the WhatsApp message: the actual arrival is tracked. The chauffeur goes by the real landing time, not the one on the ticket.</p></div>
     </details>
     <details>
       <summary>Can the fare change afterwards?</summary>
@@ -1228,8 +1258,8 @@ footer .logo{color:var(--ink)}
         <summary>Legal notice</summary>
         <div class="a">
           
-          <p><b>Regulated activity</b> — Service de taxis soumis à autorisation de la Région de Brussels-Capitale (ordonnance du 9 juin 2022). </p>
-          <p><b>Fares</b> — The fares published on this site comply with the order of 6 October 2022 on taxi service fares (arrêté du 6 octobre 2022 relatif aux tarifs des services de taxis). The fare quoted before booking is a maximum; it may not be exceeded.</p>
+          <p><b>Regulated activity</b> — Taxi service subject to authorisation by the Brussels-Capital Region (ordinance of 9 June 2022). </p>
+          <p><b>Fares</b> — The fares published on this site comply with the order of 6 October 2022 on taxi service fares. The fare quoted before booking is a maximum; it may not be exceeded.</p>
           <p><b>Hosting</b> — Static site. Illustrative photographs until those of the vehicle are available.</p>
         </div>
       </details>
@@ -1241,7 +1271,7 @@ footer .logo{color:var(--ink)}
           <p><b>Why</b> — Solely to organise and carry out the ride requested, and to confirm its fare to you. Legal basis: performance of the transport contract you are requesting.</p>
           <p><b>How it is transmitted</b> — The request is prepared as a WhatsApp message that you send yourself, from your own phone, to the chauffeur’s business number. The site keeps none of this data on a server.</p>
           <p><b>Addresses entered</b> — To suggest addresses as you type and to calculate the distance, the site queries open mapping services (Photon, OpenStreetMap). Only the text typed and the coordinates of the journey are sent to them, never your identity.</p>
-          <p><b>Audience measurement</b> — The site uses the Google Ads tag and may use the Meta pixel to measure advertising effectiveness, only if you accept this in the banner: before you choose, and if you refuse, they are not loaded. With your consent, they place cookies and data in your browser’s storage (for example _gcl_au and _gcl_ls), and your choice is kept for 180 days. You can withdraw your consent at any time via the “Manage cookies” link at the bottom of the page: these cookies and data are then deleted. Tracking reference: if you reach this site from a Google ad, have accepted the banner and contact us, a short reference (e.g. “ref. T7K4QX”) is added to your message. It tells us which ads lead to real rides. With it we record the action taken (price calculated, message, call) and the quoted amount. It is linked only to the technical identifier of the ad click, never to your name or your number, and it is deleted after 90 days. During your visit, the click identifier is kept in your browser’s session storage, which is cleared when you close the tab or withdraw your consent. Without your consent, no tracking reference is created. A simple request number (e.g. “réf. DZ7QX4”) may be added to your message so that we can find your request: its second letter only tells us which page of the site you are writing from (for example Z for the Zaventem page), the rest is drawn at random; it is linked to no click and no personal data, is stored nowhere, and is only sent with the message you choose to send.</p>
+          <p><b>Audience measurement</b> — The site uses the Google Ads tag and may use the Meta pixel to measure advertising effectiveness, only if you accept this in the banner: before you choose, and if you refuse, they are not loaded. With your consent, they place cookies and data in your browser’s storage (for example _gcl_au and _gcl_ls), and your choice is kept for 180 days. You can withdraw your consent at any time via the “Manage cookies” link at the bottom of the page: these cookies and data are then deleted. Tracking reference: if you reach this site from a Google ad, have accepted the banner and contact us, a short reference (e.g. “ref. T7K4QX”) is added to your message. It tells us which ads lead to real rides. With it we record the action taken (price calculated, message, call) and the quoted amount. It is linked only to the technical identifier of the ad click, never to your name or your number, and it is deleted after 90 days. During your visit, the click identifier is kept in your browser’s session storage, which is cleared when you close the tab or withdraw your consent. Without your consent, no tracking reference is created. A simple request number (e.g. “ref. DZ7QX4”) may be added to your message so that we can find your request: its second letter only tells us which page of the site you are writing from (for example Z for the Zaventem page), the rest is drawn at random; it is linked to no click and no personal data, is stored nowhere, and is only sent with the message you choose to send.</p>
           <p><b>Your rights</b> — Access, rectification, erasure, objection: write to contact@transfer.brussels. You may also lodge a complaint with the Data Protection Authority (autoriteprotectiondonnees.be).</p>
           <p><b>Retention</b> — The chauffeur keeps the ride details for as long as needed to carry it out, invoice it and meet his regulatory obligations, then deletes them.</p>
         </div>
@@ -1255,7 +1285,7 @@ footer .logo{color:var(--ink)}
           <p><b>Changes</b> — An extra stop or a change of destination is agreed before departure; the fare is then quoted again before being accepted.</p>
           <p><b>Airport</b> — Give us your flight number: the chauffeur goes by the actual landing time.</p>
           <p><b>Payment</b> — On the spot, at the end of the ride. Invoice in your company’s name on request — mention it when booking.</p>
-          <p><b>Long distances</b> — For a ride of more than 50 km or with an estimated fare above 100 €, a deposit equal to half the estimated fare may be requested at booking, in accordance with Brussels regulations.</p>
+          <p><b>Long distances</b> — For a ride of more than 50 km or with an estimated fare above €100, a deposit equal to half the estimated fare may be requested at booking, in accordance with Brussels regulations.</p>
           <p><b>Cancellation</b> — Let us know as early as possible, by WhatsApp or by phone.</p>
         </div>
       </details>
@@ -1285,9 +1315,9 @@ footer .logo{color:var(--ink)}
 </footer>
 
 <div id="cookies-voile" class="cookies-voile" hidden></div>
-<div id="cookies" class="cookies" role="dialog" aria-modal="true" aria-label="Measurement cookies" hidden>
-  <p><a href="#confidentialite">Measurement cookies</a></p>
-  <div class="cookies-btns"><button type="button" id="ck-non" data-choix="refuser">Refuse</button><button type="button" id="ck-oui" data-choix="accepter">Accept</button></div>
+<div id="cookies" class="cookies" role="dialog" aria-modal="true" aria-label="Ad measurement cookies" hidden>
+  <p><a href="#confidentialite">Ad measurement cookies</a></p>
+  <div class="cookies-btns"><button type="button" id="ck-non" data-choix="refuser">Decline</button><button type="button" id="ck-oui" data-choix="accepter">Accept</button></div>
 </div>
 <a class="wa-flot" href="https://wa.me/32471984401" target="_blank" rel="noopener"
    data-wa aria-label="Message on WhatsApp">
@@ -1377,8 +1407,8 @@ window.TARIFS = {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Ask for the fare";
     
     sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp opens with your request: send it and your driver replies with the fare. No payment at this stage."
-      : "Your driver replies on WhatsApp with the fare. No payment at this stage.";
+      ? "WhatsApp opens with your request: send it and your driver replies with the fare. Quick reply, even in the evening. No payment at this stage. No WhatsApp? You can also send it by text message."
+      : "Your driver replies on WhatsApp with the fare. Quick reply, even in the evening. No payment at this stage. No WhatsApp? You can also send it by text message.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1595,7 +1625,21 @@ window.TARIFS = {
   function departProche() { var d = departChoisi(); return !!d && d.getTime() - Date.now() < 120 * 60 * 1000; }
 
   
-  function quand() { return dateLisible(champDate.value) + " at " + champHeure.value; }
+  function atterrit() {
+    var m = document.querySelector('.mode[aria-selected="true"]'), a = document.getElementById("a").value;
+    return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
+      && !/[oô]tel\b|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
+  }
+  window.libelleHeure = function () {
+    var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
+    if (l) l.textContent = vol ? "Landing time" : "Pickup time";
+    e.textContent = vol ? "Choose the landing time." : "Choose the pickup time.";
+  };
+  ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
+  window.libelleHeure();   
+
+  
+  function quand() { return dateLisible(champDate.value) + (atterrit() ? ", landing at " : " at ") + champHeure.value; }
   function recapTrajet() {
     var a = document.getElementById("a").value.trim(), b = document.getElementById("b").value.trim();
     return a && b ? a + " → " + b + " · " + quand() : "";
@@ -1854,6 +1898,8 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var dest = document.getElementById("fld-dest");
     dest.querySelector(".lib").textContent = horaire ? "Desired duration" : "Destination";
     if (window.sansErreurs) window.sansErreurs();
+    if (window.libelleHeure) window.libelleHeure();
+    var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
     document.getElementById("err-b").textContent = horaire ? "Enter the desired duration in hours (for example 3 hours)." : "Enter the destination.";
     var i = dest.querySelector("input");
     i.placeholder = horaire ? "3 hours, 5 hours…" : "Address, airport, hotel…";
@@ -2337,6 +2383,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (!it || !a || !ac || a.value) return false;
     a.value = it.nom;
     ac.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
+    if (window.libelleHeure) window.libelleHeure();
     return true;
   };
   window.preremplir = function (code) {
@@ -2519,6 +2566,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
         input.value = it.nom + (it.det ? ", " + it.det.split(",")[0] : "");
         input.dataset.sansNumero = "1";
         if (aide) aide.hidden = false;
+        if (window.libelleHeure) window.libelleHeure();
         fermer();
         try { input.setSelectionRange(it.nom.length, it.nom.length); } catch (e) {}
         input.focus();
@@ -2527,6 +2575,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
       input.value = it.nom + (it.det ? " — " + it.det.split(",")[0] : "");
       input.dataset.sansNumero = "";
       if (aide) aide.hidden = true;
+      if (window.libelleHeure) window.libelleHeure();
       fermer();
     }
     
@@ -2580,7 +2629,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     
     var effacer = input.parentNode.querySelector(".effacer");
     function majCroix() { if (effacer) effacer.hidden = !input.value; }
-    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); fermer(); input.focus(); });
+    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
     majCroix();
 
     input.addEventListener("input", function () {

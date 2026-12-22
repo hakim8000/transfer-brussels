@@ -390,6 +390,8 @@ section{padding-block:var(--s-7xl)}
 .fld select:focus{box-shadow:inset 0 -2px 0 0 var(--blue)}
 .fld select option{color:#0f1319;background:#fff}
 .bk-note{margin:0;max-width:none;font-size:14px;line-height:20px;letter-spacing:.15px;color:#aeaeae;text-align:center}
+.bk-note.retour{margin-top:-8px}   
+.booking:has(#resa:not([hidden])) .retour{display:none}
 
 @media (max-width:1023px){
   
@@ -910,6 +912,18 @@ footer .logo{color:var(--ink)}
 .zgrp{margin-top:32px}
 .zgrp h3{font-size:18px;line-height:26px;margin:0}
 @media (max-width:1023px){.zones{gap:6px}.zones span{padding:6px 12px;font-size:13px}}
+
+
+.prix{margin:0 0 22px;padding:16px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04);font-size:16px;line-height:24px;letter-spacing:.15px}
+.prix p{margin:0;max-width:none}
+.prix .prix-t{font-size:18px;line-height:26px;font-weight:600}
+.prix-g{margin-top:14px}
+.prix-g>p{font-size:15px;line-height:22px;font-weight:500;color:var(--grey-d)}
+.prix ul{list-style:none;margin:4px 0 0;padding:0}
+.prix li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid rgba(15,19,25,.14)}
+.prix li b{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prix .prix-n{margin-top:14px;font-size:15px;line-height:22px}
+@media (min-width:700px){ .prix ul.deux{columns:2;column-gap:36px} .prix ul.deux li{break-inside:avoid} }
 </style>
 </head>
 <body>
@@ -977,6 +991,7 @@ footer .logo{color:var(--ink)}
         </div>
       </div>
       <p class="bk-note" id="out">Het bedrag wordt u vóór de reservatie meegedeeld. In deze stap betaalt u niets.</p>
+      <p class="bk-note retour" id="note-retour">Heen en terug? Zet de datum en het uur van de terugrit in uw WhatsApp-bericht.</p>
 
       <div class="resa" id="resa" hidden>
         
@@ -1001,11 +1016,28 @@ footer .logo{color:var(--ink)}
   </div>
 </section>
 <section class="blanc"><div class="wrap" style="padding-block:56px;max-width:760px">
-  <p style="font-size:18px;line-height:30px;margin:0 0 22px;padding:14px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04)"><b>Richtprijzen vanuit Brussel, btw inbegrepen, volgens adres en uur:</b> Leuven 70 tot 85&nbsp;€ · Antwerpen 90 tot 115&nbsp;€ · Gent 110 tot 140&nbsp;€ · Namen 115 tot 150&nbsp;€ · Luik 175 tot 210&nbsp;€ · Brugge 175 tot 215&nbsp;€ · Rijsel 205 tot 245&nbsp;€ · Maastricht 210 tot 245&nbsp;€ · Amsterdam 370 tot 425&nbsp;€ · Luxemburg 380 tot 440&nbsp;€ · Parijs 555 tot 620&nbsp;€. Het exacte bedrag wordt u meegedeeld vóór u reserveert.</p>
-  <p style="font-size:18px;line-height:30px;margin:0 0 18px">Voor een lange afstand legt de trein zijn uren en overstappen op&nbsp;; het vliegtuig legt de luchthaven op. Een wagen met chauffeur vertrekt vanaf uw adres, op het uur dat u kiest, en zet u af aan de deur — met uw bagage, zonder overstap.</p>
-  <p style="font-size:18px;line-height:30px;margin:0 0 18px"><b>De chauffeur geeft u de prijs via WhatsApp vóór u reserveert</b>, btw inbegrepen, en die kan niet stijgen. Het kilometertarief is degressief&nbsp;: hoe langer de rit, hoe goedkoper de kilometer. Geef ons voor die afstanden gewoon het traject en het uur — het bedrag wordt bevestigd vóór u zich vastlegt.</p>
-  <p style="font-size:18px;line-height:30px;margin:0 0 18px">Enkele rit of heen en terug, voor één persoon of voor vier. De meest gevraagde bestemmingen vanuit Brussel&nbsp;: Parijs, Rijsel, Amsterdam, Luxemburg, Antwerpen, Gent, Brugge, Luik, Maastricht en Keulen. Een adres buiten deze lijst reserveert u op precies dezelfde manier.</p>
-  <p style="font-size:18px;line-height:30px;margin:0 0 18px">Een lange afstand reserveert u op voorhand&nbsp;: er wordt een dag van de chauffeur voor vrijgehouden. Verwittig ons zo vroeg mogelijk, zeker voor een nachtelijk vertrek of een late terugrit.</p>
+  <div class="prix">
+    <p class="prix-t">Richtprijzen vanuit Brussel, btw inbegrepen, afhankelijk van adres en uur</p>
+    <div class="prix-g"><ul class="deux">
+      <li><span>Leuven</span> <b>70 tot 85&nbsp;€</b></li>
+      <li><span>Antwerpen</span> <b>90 tot 115&nbsp;€</b></li>
+      <li><span>Gent</span> <b>110 tot 140&nbsp;€</b></li>
+      <li><span>Namen</span> <b>115 tot 150&nbsp;€</b></li>
+      <li><span>Luik</span> <b>175 tot 210&nbsp;€</b></li>
+      <li><span>Brugge</span> <b>175 tot 215&nbsp;€</b></li>
+      <li><span>Rijsel</span> <b>205 tot 245&nbsp;€</b></li>
+      <li><span>Maastricht</span> <b>210 tot 245&nbsp;€</b></li>
+      <li><span>Amsterdam</span> <b>370 tot 425&nbsp;€</b></li>
+      <li><span>Luxemburg</span> <b>380 tot 440&nbsp;€</b></li>
+      <li><span>Parijs</span> <b>555 tot 620&nbsp;€</b></li>
+      <li><span>Keulen, Düsseldorf…</span> <b>op aanvraag</b></li>
+    </ul></div>
+    <p class="prix-n">Prijs voor een enkele rit, per wagen, tot vier passagiers. Het exacte bedrag wordt u meegedeeld vóór u reserveert.</p>
+  </div>
+  <p style="font-size:18px;line-height:30px;margin:0 0 18px">Met de trein bent u gebonden aan uurregelingen en overstappen, met het vliegtuig moet u eerst naar de luchthaven. Een wagen met chauffeur vertrekt vanaf uw adres, op het uur dat u kiest, en zet u af aan de deur — met uw bagage, zonder overstap.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 18px"><b>De chauffeur geeft u de prijs via WhatsApp vóór u reserveert</b>, btw inbegrepen, en die kan niet stijgen. Het kilometertarief is degressief: hoe langer de rit, hoe goedkoper de kilometer. Geef ons voor die afstanden gewoon het traject en het uur — het bedrag wordt bevestigd vóór u zich vastlegt.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 18px">Enkele rit of heen en terug, voor één persoon of voor vier. De meest gevraagde bestemmingen vanuit Brussel: Parijs, Rijsel, Amsterdam, Luxemburg, Antwerpen, Gent, Brugge, Luik, Maastricht en Keulen. Staat uw bestemming er niet bij? U reserveert op precies dezelfde manier.</p>
+  <p style="font-size:18px;line-height:30px;margin:0 0 18px">Een lange afstand reserveert u op voorhand: de chauffeur houdt er een dag voor vrij. Verwittig ons zo vroeg mogelijk, zeker voor een nachtelijk vertrek of een late terugrit.</p>
   <p style="margin:26px 0 0"><a href="#reserver" class="btn">Vraag de prijs van mijn rit</a></p>
 </div></section>
 
@@ -1028,7 +1060,7 @@ footer .logo{color:var(--ink)}
         <div class="bd">
           <p class="tag">Parijs · Amsterdam · Rijsel</p>
           <h3>Lange afstand</h3>
-          <p>Een maximumbedrag dat vóór vertrek wordt aangekondigd, btw inbegrepen. Er komt niets bij bij aankomst.</p>
+          <p>Een maximumbedrag dat vóór vertrek wordt meegedeeld, btw inbegrepen. Bij aankomst komt er niets bij.</p>
         </div>
       </article>
       <article class="card">
@@ -1061,7 +1093,7 @@ footer .logo{color:var(--ink)}
     <div>
       <h2>Aan boord.</h2>
       <div class="list">
-        <div><h3>Dezelfde chauffeur</h3><p>Geen platform, geen onbekende die opdaagt. U weet wie u komt ophalen, en hij weet waar u naartoe moet.</p></div>
+        <div><h3>Dezelfde chauffeur</h3><p>Geen platform, geen onbekende die opdaagt. U weet wie er komt, en hij weet waar u naartoe moet.</p></div>
         <div><h3>Stilte, als u dat wilt</h3><p>Sommigen willen praten, anderen een telefoongesprek afronden of twintig minuten slapen. We passen ons aan, zonder het u twee keer te vragen.</p></div>
         <div><h3>Een propere wagen, elke rit</h3><p>Interieur gereinigd tussen twee klanten, water bij de hand, opladers. Het detail dat telt om vijf uur ’s morgens.</p></div>
       </div>
@@ -1094,7 +1126,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-creme">
         <figcaption>
           <h3>Het bedrag verandert niet.</h3>
-          <p>Het bedrag dat bij de reservatie wordt aangekondigd, is een maximum. U betaalt nooit meer, ook niet in de file.</p>
+          <p>Het bedrag dat bij de reservatie wordt meegedeeld, is een maximum. U betaalt nooit meer, ook niet in de file.</p>
         </figcaption>
       </figure>
     </div>
@@ -1162,8 +1194,8 @@ footer .logo{color:var(--ink)}
 <section id="zones" class="cream">
   <div class="wrap">
     <div class="head reveal">
-      <h2>Bediende zones.</h2>
-      <p>Vertrek vanuit Brussel, de rand en de luchthavens van Zaventem en Charleroi, op reservatie. Dit zijn de meest gevraagde bestemmingen: de chauffeur geeft u de prijs voor elk adres, ook als het hier niet vermeld staat.</p><p style="margin-top:14px"><b>Detailpagina’s&nbsp;:</b> <a href="/nl/taxi-zaventem/">Taxi luchthaven Zaventem</a> · <a href="/nl/taxi-charleroi/">Taxi luchthaven Charleroi</a> · <a href="/nl/longue-distance/">Taxi lange afstand</a></p>
+      <h2>Waar we rijden.</h2>
+      <p>Vertrek vanuit Brussel, de rand en de luchthavens van Zaventem en Charleroi, op reservatie. Dit zijn de meest gevraagde bestemmingen: de chauffeur geeft u de prijs voor elk adres, ook als het hier niet vermeld staat.</p><p style="margin-top:14px"><b>Detailpagina’s:</b> <a href="/nl/taxi-zaventem/">Taxi luchthaven Zaventem</a> · <a href="/nl/taxi-charleroi/">Taxi luchthaven Charleroi</a> · <a href="/nl/longue-distance/">Taxi lange afstand</a></p>
     </div>
 
     <div class="zgrp reveal">
@@ -1207,7 +1239,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Hoelang duurt de rit?</summary>
-      <div class="a"><p>Ter indicatie, buiten het verkeer: Antwerpen 45 min, Rijsel 1 u 30, Luxemburg 2 u 30, Amsterdam 2 u 30, Parijs 3 u 15. Zonder overstap, met uw bagage, tot aan het exacte adres.</p></div>
+      <div class="a"><p>Ter indicatie, zonder file: Antwerpen 45 min, Rijsel 1 u 30, Luxemburg 2 u 30, Amsterdam 2 u 30, Parijs 3 u 15. Zonder overstap, met uw bagage, tot aan het exacte adres.</p></div>
     </details>
     <details>
       <summary>Kunnen we een tussenstop of een heen-en-terug op dezelfde dag voorzien?</summary>
@@ -1219,11 +1251,11 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Wat als mijn vlucht vertraging heeft?</summary>
-      <div class="a"><p>Bij de reservatie vragen we uw vluchtnummer en volgen we de werkelijke aankomst. De chauffeur richt zich naar het effectieve landingsuur, niet naar dat op uw ticket.</p></div>
+      <div class="a"><p>Zet uw vluchtnummer in het WhatsApp-bericht: we volgen de werkelijke aankomst. De chauffeur richt zich naar het effectieve landingsuur, niet naar dat op uw ticket.</p></div>
     </details>
     <details>
       <summary>Kan de prijs achteraf nog veranderen?</summary>
-      <div class="a"><p>Hij kan niet stijgen. Het aangekondigde bedrag is een maximum, incl. btw — is de rit korter dan voorzien, dan betaalt u minder.</p></div>
+      <div class="a"><p>Hij kan niet stijgen. Het meegedeelde bedrag is een maximum, incl. btw — is de rit korter dan voorzien, dan betaalt u minder.</p></div>
     </details>
     <details>
       <summary>Hoe betaal ik?</summary>
@@ -1244,7 +1276,7 @@ footer .logo{color:var(--ink)}
         <summary>Wettelijke vermeldingen</summary>
         <div class="a">
           
-          <p><b>Gereglementeerde activiteit</b> — Service de taxis soumis à autorisation de la Région de Brussel-Capitale (ordonnance du 9 juin 2022). </p>
+          <p><b>Gereglementeerde activiteit</b> — Taxidienst met vergunning van het Brussels Hoofdstedelijk Gewest (ordonnantie van 9 juni 2022). </p>
           <p><b>Tarieven</b> — De tarieven op deze site zijn in overeenstemming met het besluit van 6 oktober 2022 betreffende de tarieven van de taxidiensten. Het bedrag dat vóór de reservatie wordt meegedeeld, is een maximum; het mag niet worden overschreden.</p>
           <p><b>Hosting</b> — Statische site. Illustratiefoto’s in afwachting van die van het voertuig.</p>
         </div>
@@ -1257,7 +1289,7 @@ footer .logo{color:var(--ink)}
           <p><b>Waarom</b> — Uitsluitend om de gevraagde rit te organiseren en uit te voeren, en u het bedrag ervan te bevestigen. Rechtsgrond: de uitvoering van de vervoersovereenkomst die u aanvraagt.</p>
           <p><b>Hoe dat verloopt</b> — De aanvraag wordt u voorgesteld als WhatsApp-bericht dat u zelf, vanaf uw telefoon, naar het professionele nummer van de chauffeur stuurt. De site bewaart geen van deze gegevens op een server.</p>
           <p><b>Ingevoerde adressen</b> — Om u tijdens het typen adressen voor te stellen en de afstand te berekenen, raadpleegt de site vrije kaartdiensten (Photon, OpenStreetMap). Alleen de getypte tekst en de coördinaten van de rit worden aan hen doorgegeven, nooit uw identiteit.</p>
-          <p><b>Bezoekersmeting</b> — De site gebruikt de Google Ads-tag en kan de Meta-pixel gebruiken om de doeltreffendheid van de reclame te meten, alleen als u dit in de banner aanvaardt: vóór uw keuze, en als u weigert, worden ze niet geladen. Met uw toestemming plaatsen ze cookies en gegevens in de opslag van uw browser (bijvoorbeeld _gcl_au en _gcl_ls), en uw keuze wordt 180 dagen bewaard. U kunt uw toestemming op elk moment intrekken via de link “Cookies beheren” onderaan de pagina: deze cookies en gegevens worden dan gewist. Opvolgingsreferentie: als u deze site via een Google-advertentie bereikt, de banner hebt aanvaard en contact met ons opneemt, wordt een korte referentie (bv. “ref. T7K4QX”) aan uw bericht toegevoegd. Zo weten we welke advertenties tot echte ritten leiden. We registreren daarbij de actie (prijs berekend, bericht, oproep) en het bedrag van de offerte. Ze is enkel gekoppeld aan de technische identificatie van de advertentieklik, nooit aan uw naam of nummer, en wordt na 90 dagen gewist. Tijdens uw bezoek wordt de identificatie van de klik bewaard in de sessieopslag van uw browser, die gewist wordt wanneer u het tabblad sluit of uw toestemming intrekt. Zonder uw toestemming wordt geen volgreferentie aangemaakt. Een eenvoudig aanvraagnummer (bv. „réf. DZ7QX4”) kan aan uw bericht worden toegevoegd zodat wij uw aanvraag terugvinden: de tweede letter geeft alleen aan vanaf welke pagina van de site u schrijft (bijvoorbeeld Z voor de pagina Zaventem), de rest is willekeurig gekozen; het is aan geen enkele klik of persoonsgegeven gekoppeld, wordt nergens bewaard en vertrekt alleen met het bericht dat u zelf verstuurt.</p>
+          <p><b>Bezoekersmeting</b> — De site gebruikt de Google Ads-tag en kan de Meta-pixel gebruiken om de doeltreffendheid van de reclame te meten, alleen als u dit in de banner aanvaardt: vóór uw keuze, en als u weigert, worden ze niet geladen. Met uw toestemming plaatsen ze cookies en gegevens in de opslag van uw browser (bijvoorbeeld _gcl_au en _gcl_ls), en uw keuze wordt 180 dagen bewaard. U kunt uw toestemming op elk moment intrekken via de link “Cookies beheren” onderaan de pagina: deze cookies en gegevens worden dan gewist. Opvolgingsreferentie: als u deze site via een Google-advertentie bereikt, de banner hebt aanvaard en contact met ons opneemt, wordt een korte referentie (bv. “ref. T7K4QX”) aan uw bericht toegevoegd. Zo weten we welke advertenties tot echte ritten leiden. We registreren daarbij de actie (prijs berekend, bericht, oproep) en het bedrag van de offerte. Ze is enkel gekoppeld aan de technische identificatie van de advertentieklik, nooit aan uw naam of nummer, en wordt na 90 dagen gewist. Tijdens uw bezoek wordt de identificatie van de klik bewaard in de sessieopslag van uw browser, die gewist wordt wanneer u het tabblad sluit of uw toestemming intrekt. Zonder uw toestemming wordt geen volgreferentie aangemaakt. Een eenvoudig aanvraagnummer (bv. „ref. DZ7QX4”) kan aan uw bericht worden toegevoegd zodat wij uw aanvraag terugvinden: de tweede letter geeft alleen aan vanaf welke pagina van de site u schrijft (bijvoorbeeld Z voor de pagina Zaventem), de rest is willekeurig gekozen; het is aan geen enkele klik of persoonsgegeven gekoppeld, wordt nergens bewaard en vertrekt alleen met het bericht dat u zelf verstuurt.</p>
           <p><b>Uw rechten</b> — Inzage, verbetering, wissing, bezwaar: schrijf naar contact@transfer.brussels. U kunt zich ook wenden tot de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).</p>
           <p><b>Bewaring</b> — De chauffeur bewaart de gegevens van de rit zolang nodig voor de uitvoering, de facturatie en zijn wettelijke verplichtingen, en verwijdert ze daarna.</p>
         </div>
@@ -1267,7 +1299,7 @@ footer .logo{color:var(--ink)}
         <summary>Reservatievoorwaarden</summary>
         <div class="a">
           <p><b>Reservatie</b> — Een rit is gereserveerd zodra de chauffeur die aan u heeft bevestigd, via WhatsApp of telefonisch. Een verstuurde aanvraag is nog geen reservatie.</p>
-          <p><b>Bedrag</b> — Het aangekondigde bedrag is een maximum, incl. btw. Het kan niet stijgen, ook niet bij file. Is de rit korter dan voorzien, dan kan het werkelijk verschuldigde bedrag lager liggen.</p>
+          <p><b>Bedrag</b> — Het meegedeelde bedrag is een maximum, incl. btw. Het kan niet stijgen, ook niet bij file. Is de rit korter dan voorzien, dan kan het werkelijk verschuldigde bedrag lager liggen.</p>
           <p><b>Wijzigingen</b> — Een extra stop of een andere bestemming wordt vóór vertrek afgesproken; het bedrag wordt dan opnieuw meegedeeld vóór het wordt aanvaard.</p>
           <p><b>Luchthaven</b> — Geef uw vluchtnummer door: de chauffeur richt zich naar het werkelijke landingsuur.</p>
           <p><b>Betaling</b> — Ter plaatse, op het einde van de rit. Factuur op naam van uw bedrijf op aanvraag; meld het bij de reservatie.</p>
@@ -1393,8 +1425,8 @@ window.TARIFS = {
     var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Prijs aanvragen";
     
     sortie.textContent = window.matchMedia && window.matchMedia("(pointer:coarse)").matches
-      ? "WhatsApp opent met uw aanvraag: verstuur ze en uw chauffeur antwoordt met de prijs. In deze stap betaalt u niets."
-      : "Uw chauffeur antwoordt via WhatsApp met de prijs. In deze stap betaalt u niets.";
+      ? "WhatsApp opent met uw aanvraag: verstuur ze en uw chauffeur antwoordt met de prijs. Snel antwoord, ook ’s avonds. In deze stap betaalt u niets."
+      : "Uw chauffeur antwoordt via WhatsApp met de prijs. Snel antwoord, ook ’s avonds. In deze stap betaalt u niets.";
     
     var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
     document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
@@ -1611,7 +1643,21 @@ window.TARIFS = {
   function departProche() { var d = departChoisi(); return !!d && d.getTime() - Date.now() < 120 * 60 * 1000; }
 
   
-  function quand() { return dateLisible(champDate.value) + " om " + champHeure.value; }
+  function atterrit() {
+    var m = document.querySelector('.mode[aria-selected="true"]'), a = document.getElementById("a").value;
+    return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
+      && !/[oô]tel\b|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
+  }
+  window.libelleHeure = function () {
+    var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
+    if (l) l.textContent = vol ? "Landingsuur" : "Ophaaluur";
+    e.textContent = vol ? "Kies het landingsuur." : "Kies het ophaaluur.";
+  };
+  ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
+  window.libelleHeure();   
+
+  
+  function quand() { return dateLisible(champDate.value) + (atterrit() ? ", landing om " : " om ") + champHeure.value; }
   function recapTrajet() {
     var a = document.getElementById("a").value.trim(), b = document.getElementById("b").value.trim();
     return a && b ? a + " → " + b + " · " + quand() : "";
@@ -1870,6 +1916,8 @@ document.querySelectorAll(".mode").forEach(function (b) {
     var dest = document.getElementById("fld-dest");
     dest.querySelector(".lib").textContent = horaire ? "Gewenste duur" : "Bestemming";
     if (window.sansErreurs) window.sansErreurs();
+    if (window.libelleHeure) window.libelleHeure();
+    var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
     document.getElementById("err-b").textContent = horaire ? "Vul de gewenste duur in uren in (bijvoorbeeld 3 uur)." : "Vul de bestemming in.";
     var i = dest.querySelector("input");
     i.placeholder = horaire ? "3 uur, 5 uur…" : "Adres, luchthaven, hotel…";
@@ -2353,6 +2401,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (!it || !a || !ac || a.value) return false;
     a.value = it.nom;
     ac.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
+    if (window.libelleHeure) window.libelleHeure();
     return true;
   };
   window.preremplir = function (code) {
@@ -2535,6 +2584,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
         input.value = it.nom + (it.det ? ", " + it.det.split(",")[0] : "");
         input.dataset.sansNumero = "1";
         if (aide) aide.hidden = false;
+        if (window.libelleHeure) window.libelleHeure();
         fermer();
         try { input.setSelectionRange(it.nom.length, it.nom.length); } catch (e) {}
         input.focus();
@@ -2543,6 +2593,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
       input.value = it.nom + (it.det ? " — " + it.det.split(",")[0] : "");
       input.dataset.sansNumero = "";
       if (aide) aide.hidden = true;
+      if (window.libelleHeure) window.libelleHeure();
       fermer();
     }
     
@@ -2596,7 +2647,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     
     var effacer = input.parentNode.querySelector(".effacer");
     function majCroix() { if (effacer) effacer.hidden = !input.value; }
-    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); fermer(); input.focus(); });
+    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
     majCroix();
 
     input.addEventListener("input", function () {
