@@ -1004,7 +1004,7 @@ footer .logo{color:var(--ink)}
           <button class="btn" type="submit">Ask for the fare</button>
         </div>
       </div>
-      <p class="bk-note prix-court" id="note-prix"><span>City&nbsp;€30&nbsp;to&nbsp;€45, Brussels Airport&nbsp;€40&nbsp;to&nbsp;€49, Charleroi&nbsp;€100&nbsp;to&nbsp;€135, VAT&nbsp;included</span><span hidden>By the hour: €45 per hour, 3-hour minimum, VAT&nbsp;included</span></p>
+      <p class="bk-note prix-court" id="note-prix"><span>From Brussels: city&nbsp;€30&nbsp;to&nbsp;€45, airport&nbsp;€40&nbsp;to&nbsp;€49, Charleroi&nbsp;€100&nbsp;to&nbsp;€130</span><span hidden>By the hour: €45 per hour, minimum&nbsp;3&nbsp;hours, VAT&nbsp;included</span></p>
       <p class="bk-note" id="out">Your fare is given to you before you book. No payment at this stage.</p>
       <p class="bk-note retour" id="note-retour">Return trip? Add the return date and time to your WhatsApp message.</p>
 
@@ -1186,7 +1186,7 @@ footer .logo{color:var(--ink)}
       <div class="gl">
         <div class="gl-k">Per minute or part thereof</div>
         <div class="gl-v" data-t="prixParMinute">—</div>
-        <div class="gl-n">for the first 35 minutes</div>
+        <div class="gl-n">for the first 35&nbsp;minutes</div>
       </div>
       <div class="gl">
         <div class="gl-k">Minimum fare</div>
@@ -1260,7 +1260,7 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>How do I pay?</summary>
-      <div class="a"><p>On the spot, at the end of the ride. Above 50 km or €100, half may be requested when you book: the driver tells you so along with the fare. An invoice in your company’s name is issued on request — mention it when booking.</p></div>
+      <div class="a"><p>On the spot, at the end of the ride. Above 50&nbsp;km or €100, half may be requested when you book: the driver tells you so along with the fare. An invoice in your company’s name is issued on request — mention it when booking.</p></div>
     </details>
     <details>
       <summary>Do you drive outside Brussels?</summary>
@@ -1303,8 +1303,8 @@ footer .logo{color:var(--ink)}
           <p><b>Fare</b> — For the trip you asked for, the fare quoted is a maximum, VAT included. It cannot go up, even in heavy traffic. If the ride is shorter than expected, the amount actually due may be lower.</p>
           <p><b>Changes</b> — An extra stop or a change of destination is agreed before departure; the new fare is given to you before you accept it.</p>
           <p><b>Airport</b> — Give us your flight number: the chauffeur goes by the actual landing time.</p>
-          <p><b>Payment</b> — On the spot, at the end of the ride, except for any deposit requested at booking for a ride over 50 km or €100. Invoice in your company’s name on request — mention it when booking.</p>
-          <p><b>Long distances</b> — For a ride of more than 50 km or with an estimated fare above €100, a deposit equal to half the estimated fare may be requested at booking, in accordance with Brussels regulations.</p>
+          <p><b>Payment</b> — On the spot, at the end of the ride, except for any deposit requested at booking for a ride over 50&nbsp;km or €100. Invoice in your company’s name on request — mention it when booking.</p>
+          <p><b>Long distances</b> — For a ride of more than 50&nbsp;km or with an estimated fare above €100, a deposit equal to half the estimated fare may be requested at booking, in accordance with Brussels regulations.</p>
           <p><b>Cancellation</b> — Let us know as early as possible, by WhatsApp or by phone.</p>
         </div>
       </details>
@@ -1557,8 +1557,10 @@ window.TARIFS = {
     
     d2.textContent = proche
       ? "For a departure within the next two hours, call " + "+32 471 98 44 01: it’s the quickest way."
-      : aLHeure ? "Send it on WhatsApp: your driver replies with the fare for the hours you asked for, VAT included."
-      : "Send it on WhatsApp: your driver replies with the fare, VAT included. For the trip you asked for, that fare cannot go up.";
+      : (aLHeure ? "Send it on WhatsApp: your driver replies with the fare for the hours you asked for, VAT included."
+      : "Send it on WhatsApp: your driver replies with the fare, VAT included. For the trip you asked for, that fare cannot go up.")
+      
+      + " It’s booked once your driver confirms.";
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");
