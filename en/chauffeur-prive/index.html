@@ -114,8 +114,9 @@ window.refSuivi = (function () {
     var q = new URLSearchParams(location.search), r = null;
     ["gclid", "gbraid", "wbraid"].forEach(function (k) { if (!r && q.get(k) && VALIDE.test(q.get(k))) r = { id: q.get(k), type: k, adresse: true }; });
     try {
-      if (r) sessionStorage.setItem(CLE, JSON.stringify({ id: r.id, type: r.type }));
-      else { var s = JSON.parse(sessionStorage.getItem(CLE) || "null"); if (s && VALIDE.test(s.id || "")) r = { id: s.id, type: s.type, adresse: false }; }
+      var s = JSON.parse(sessionStorage.getItem(CLE) || "null"), garde = !!s && VALIDE.test(s.id || "");
+      if (r) { r.vu = garde && s.id === r.id && s.vu === 1; sessionStorage.setItem(CLE, JSON.stringify({ id: r.id, type: r.type, vu: r.vu ? 1 : 0 })); }
+      else if (garde) r = { id: s.id, type: s.type, adresse: false };
     } catch (e) {}
     return r;
   }
@@ -124,7 +125,10 @@ window.refSuivi = (function () {
     var r = clic(); if (!r) return null;
     var id = r.id, h = 0x811c9dc5, i; for (i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = (h * 16777619) >>> 0; }
     var A = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", code = "T", n = h; for (i = 0; i < 5; i++) { code += A[n % 32]; n = Math.floor(n / 32); }
-    if (evenement === "arrivee" && !r.adresse) return code;
+    if (evenement === "arrivee") {   
+      if (!r.adresse || r.vu) return code;
+      try { sessionStorage.setItem(CLE, JSON.stringify({ id: id, type: r.type, vu: 1 })); } catch (e) {}
+    }
     if (evenement && !/^__/.test(window.__REF_FORM__) && window.__REF_ENTRIES__) {
       var cle = evenement + "|" + (montant || "");
       if (!faits[cle]) {
@@ -158,6 +162,7 @@ window.refTexte = function (base) { return base + " (ref. " + window.refCode() +
 window.evt = function (nom, data) { try { if (window.fbq) fbq('track', nom, data || {}); } catch (e) {} };
 </script>
 <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/petrona-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <style>
 [hidden]{display:none!important}
@@ -170,6 +175,9 @@ window.evt = function (nom, data) { try { if (window.fbq) fbq('track', nom, data
 @font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Petrona';font-style:normal;font-weight:530;font-display:swap;src:url(/assets/fonts/petrona-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Petrona';font-style:normal;font-weight:530;font-display:swap;src:url(/assets/fonts/petrona-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+@font-face{font-family:"Petrona repli";src:local("Georgia");size-adjust:99.3%}
+@font-face{font-family:"Petrona repli bis";src:local("Noto Serif"),local("NotoSerif-Regular"),local("NotoSerif");size-adjust:92.1%}
 
 
 :root{
@@ -196,13 +204,13 @@ a[href^="tel:"]{white-space:nowrap}
 .wrap{max-width:1170px;margin:0 auto;padding-inline:48px}
 
 .display{
-  font-family:"Petrona",Georgia,serif;font-weight:530;
+  font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;
   font-size:104px;line-height:120px;letter-spacing:.25px;
   margin:0;text-wrap:balance
 }
 
 h2{
-  font-family:"Petrona",Georgia,serif;font-weight:530;
+  font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;
   font-size:64px;line-height:72px;letter-spacing:.25px;
   color:var(--ink);margin:0 0 var(--s-2xl);text-wrap:balance
 }
@@ -257,7 +265,7 @@ section{padding-block:var(--s-7xl)}
 .bar.clair .logo,.bar.clair nav a:not(.btn){color:var(--ink)}
 .bar.clair .btn-ghost{color:var(--ink)}
 .bar.clair .btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
-.logo{font-family:"Petrona",Georgia,serif;font-weight:530;font-size:26px;letter-spacing:-.01em;color:#fff;transition:color .2s ease-in-out}
+.logo{font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;font-size:26px;letter-spacing:-.01em;color:#fff;transition:color .2s ease-in-out}
 .bar nav{display:flex;gap:var(--s-xl);align-items:center}
 .bar nav a{font-size:16px;line-height:24px;letter-spacing:.15px;color:#fff;font-weight:500;transition:color .2s ease-in-out}
 .bar nav a:not(.btn){text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:4px;transition:color .2s ease-in-out,text-decoration-color .2s ease-in-out}
@@ -306,7 +314,7 @@ section{padding-block:var(--s-7xl)}
 }
 .hero-title{
   text-wrap:balance; 
-  font-family:"Petrona",Georgia,serif;font-weight:530;
+  font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;
   font-size:64px;line-height:72px;letter-spacing:.25px;
   max-width:800px;margin:0 0 var(--s-lg);color:#aecff3;text-align:center;
   text-shadow:none;position:relative;isolation:isolate
@@ -473,7 +481,7 @@ section{padding-block:var(--s-7xl)}
 .pincard{position:relative;margin:0;border-radius:var(--r-l);overflow:hidden}
 .pincard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pincard figcaption{position:relative;z-index:1;max-width:600px;padding:var(--s-3xl)}
-.pincard h3{font-family:"Petrona",Georgia,serif;font-weight:530;font-size:44px;line-height:52px;letter-spacing:.25px;margin:0 0 var(--s-3xs)}
+.pincard h3{font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;font-size:44px;line-height:52px;letter-spacing:.25px;margin:0 0 var(--s-3xs)}
 .pincard p{font-size:18px;line-height:26px;letter-spacing:.25px;margin:0}
 .pc-photo{color:#fff}
 
@@ -818,7 +826,7 @@ footer .logo{color:var(--ink)}
 
 .devis{margin-top:4px}
 .devis .montant{
-  font-family:"Petrona",Georgia,serif;font-weight:530;
+  font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;
   font-size:32px;line-height:40px;letter-spacing:.25px;color:#fff;
   display:block;margin-bottom:2px
 }
@@ -857,7 +865,7 @@ footer .logo{color:var(--ink)}
 .grille{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .gl{padding:var(--s-2xl);border:0;border-radius:var(--r-l);background:#aecff3}   
 .gl-k{font-size:14px;line-height:20px;letter-spacing:.15px;color:var(--grey);margin-bottom:8px}
-.gl-v{font-family:"Petrona",Georgia,serif;font-weight:530;font-size:32px;line-height:40px;letter-spacing:.25px;color:var(--ink)}
+.gl-v{font-family:"Petrona","Petrona repli","Petrona repli bis",Georgia,serif;font-weight:530;font-size:32px;line-height:40px;letter-spacing:.25px;color:var(--ink)}
 .gl-n{font-size:14px;line-height:20px;letter-spacing:.15px;color:var(--ink);margin-top:var(--s-2xs)}
 @media (max-width:1023px){ .grille{grid-template-columns:1fr;gap:var(--s-xl)} .gl{padding:var(--s-lg)} .gl-v{font-size:24px;line-height:32px} }
 
@@ -1007,6 +1015,31 @@ footer .logo{color:var(--ink)}
       </div>
       <p class="bk-note prix-court" id="note-prix"><span>City rides&nbsp;€30&nbsp;to&nbsp;€45, VAT&nbsp;included</span><span hidden>By the hour: €45 per hour, minimum&nbsp;3&nbsp;hours, VAT&nbsp;included</span></p>
       <p class="bk-note" id="out">Your fare is given to you before you book. No payment at this stage.</p>
+      <script>
+      
+      window.DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+      window.ecrireNote = function (proche, vol) {   
+        var sortie = document.getElementById("out"), sms = null;
+        var dire = function (t) { t.split(/(\+32 471 98 44 01)/).forEach(function (m, i) { var x = document.createElement("span"); if (i % 2) { x.style.whiteSpace = "nowrap"; x.textContent = m; } sortie.appendChild(i % 2 ? x : document.createTextNode(m)); }); };   
+        var lien = function (t, href) { var x = document.createElement("a"); x.href = href; x.textContent = t; sortie.appendChild(x); return x; };
+        sortie.textContent = "";
+        if (proche) {
+          dire(vol ? "Landing within two hours, or already landed? Call " : "Leaving within two hours? Call ");
+          lien("+32 471 98 44 01", "tel:+32471984401").setAttribute("data-appel", "");
+          dire(": it’s the quickest way.");
+        } else if (window.DOIGT) {
+          dire("WhatsApp opens with your request: send it and your driver replies with the fare. Quick reply, even in the evening. No payment at this stage. ");
+          dire("No WhatsApp? ");
+          sms = lien("Send it by text message", "sms:+32471984401");
+          dire(".");
+        } else {
+          dire("Your driver replies on WhatsApp with the fare. Quick reply, even in the evening. No payment at this stage. ");
+          dire("No WhatsApp? Text +32 471 98 44 01 instead.");
+        }
+        return sms;
+      };
+      if (window.MODE_CONTACT) window.ecrireNote(false, false);
+      </script>
       <p class="bk-note retour" id="note-retour">Return trip? Add the return date and time to your WhatsApp message.</p>
 
       <div class="resa" id="resa" hidden>
@@ -1659,7 +1692,7 @@ window.TARIFS = {
   };
 
   
-  var DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches), parSms = false, etatNote = "";
+  var DOIGT = window.DOIGT, parSms = false, etatNote = "";
   function noteBouton(force) {
     if (!window.MODE_CONTACT || (!force && !document.getElementById("resa").hidden)) return;
     var m = document.querySelector('.mode[aria-selected="true"]'), heure = !!m && m.dataset.mode === "heure", proche = departProche(), vol = atterrit(), etat = [heure, proche, vol].join();
@@ -1667,26 +1700,12 @@ window.TARIFS = {
     etatNote = etat;
     var px = document.getElementById("note-prix");
     if (px) { px.children[0].hidden = heure; px.children[1].hidden = !heure; }
-    var dire = function (t) { t.split(/(\+32 471 98 44 01)/).forEach(function (m, i) { var x = document.createElement("span"); if (i % 2) { x.style.whiteSpace = "nowrap"; x.textContent = m; } sortie.appendChild(i % 2 ? x : document.createTextNode(m)); }); };   
-    var lien = function (t, href) { var x = document.createElement("a"); x.href = href; x.textContent = t; sortie.appendChild(x); return x; };
-    sortie.textContent = "";
-    if (proche) {
-      dire(vol ? "Landing within two hours, or already landed? Call " : "Leaving within two hours? Call ");
-      lien("+32 471 98 44 01", "tel:+32471984401").setAttribute("data-appel", "");
-      dire(": it’s the quickest way.");
-    } else if (DOIGT) {
-      dire("WhatsApp opens with your request: send it and your driver replies with the fare. Quick reply, even in the evening. No payment at this stage. ");
-      dire("No WhatsApp? ");
-      lien("Send it by text message", "sms:+32471984401").addEventListener("click", function (e) {
-        e.preventDefault(); parSms = true;
-        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-        parSms = false;
-      });
-      dire(".");
-    } else {
-      dire("Your driver replies on WhatsApp with the fare. Quick reply, even in the evening. No payment at this stage. ");
-      dire("No WhatsApp? Text +32 471 98 44 01 instead.");
-    }
+    var sms = window.ecrireNote(proche, vol);
+    if (sms) sms.addEventListener("click", function (e) {
+      e.preventDefault(); parSms = true;
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      parSms = false;
+    });
   }
   ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
   window.libelleHeure();   
@@ -2770,6 +2789,32 @@ document.querySelectorAll(".mode").forEach(function (b) {
     });
   }
   
+  function rendreClic(utm) {
+    try {
+      var ici = location.href, vues = [ici], n = window.navigation, l = n && n.entries ? n.entries() : [], biscuits = document.cookie.split(/;\s*/);
+      for (var i = n && n.currentEntry ? n.currentEntry.index : l.length - 1; i >= 0; i--) if (l[i] && l[i].url) vues.push(l[i].url);
+      if (document.referrer) vues.push(document.referrer);          // navigateurs sans navigation.entries() : une page en arrière
+      for (var j = 0; j < vues.length; j++) {
+        var u = new URL(vues[j]), clic = false, clics = [], marques = [];
+        if (u.origin !== location.origin) continue;
+        u.searchParams.forEach(function (v, k) {
+          if (!v) return;
+          if (utm && /^utm_[a-z]+$/.test(k) && !new URL(ici).searchParams.has(k)) marques.push(k + "=" + encodeURIComponent(v));
+          if (!/^(gclid|gbraid|wbraid|fbclid)$/.test(k)) return;
+          clic = true;
+          var garde = biscuits.some(function (b) { return /^(_gcl_[a-z]+|_fbc)=/.test(b) && b.indexOf(v) > 0; });   // déjà gardé par la balise
+          if (!garde) clics.push(k + "=" + encodeURIComponent(v));                                                       // entier, jamais coupé
+        });
+        if (!clic) continue;
+        if (j > 0 && clics.length) {
+          var h = ici.split("#"), a = h.shift();
+          history.replaceState(history.state, "", a + (a.indexOf("?") < 0 ? "?" : "&") + clics.concat(marques).join("&") + (h.length ? "#" + h.join("#") : ""));
+        }
+        return;
+      }
+    } catch (e) { return; }
+  }
+  
   function appliquer(c) {
     var ok = c === "granted", g = ok ? "granted" : "denied";
     if (AW && !/^__/.test(AW)) window["ga-disable-" + AW] = !ok;
@@ -2780,7 +2825,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (!ok) effacer();
     var retire = actif && !ok && !!(window.__googleCharge || window.fbq);
     actif = ok;
-    if (ok) { if (window.chargerGoogle) window.chargerGoogle(); if (window.initMeta) window.initMeta(); }
+    if (ok) { rendreClic(); if (window.chargerGoogle) window.chargerGoogle(); if (window.initMeta) window.initMeta(); }
     if (window.afficherReference) window.afficherReference();
     return retire;
   }
