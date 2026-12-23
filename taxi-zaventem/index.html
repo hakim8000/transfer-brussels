@@ -50,14 +50,14 @@ window.chargerGoogle = function () {
   if (/^__/.test(window.__AW_ID__)) return;
   if (window.__googleCharge) {   
     if (window.__fileVidee && window.gtag) { window.__fileVidee = false;
-      window.gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'granted', 'analytics_storage': 'granted' });
+      window.gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'denied', 'analytics_storage': 'granted' });
       window.gtag('js', new Date()); window.gtag('config', window.__AW_ID__); }
     return;
   }
   window.__googleCharge = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'granted', 'analytics_storage': 'granted' });
+  window.gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'denied', 'analytics_storage': 'granted' });
   window.gtag('js', new Date()); window.gtag('config', window.__AW_ID__);
   var _g = document.createElement('script'); _g.async = true;
   _g.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__AW_ID__; document.head.appendChild(_g);
@@ -102,6 +102,7 @@ window.VUE_CHAUFFEUR = (function () {
   } catch (e) { return false; }
 })();
 window.MODE_CONTACT = MODE_CONTACT_ACTIF && !window.VUE_CHAUFFEUR;
+if (!window.MODE_CONTACT) document.documentElement.classList.add("avec-prix");   
 
 if (window.VUE_CHAUFFEUR) { window.convWa = window.convAppel = window.convDevis = function () {}; }
 
@@ -195,6 +196,8 @@ window.evt = function (nom, data) { try { if (window.fbq) fbq('track', nom, data
 html{-webkit-tap-highlight-color:rgba(128,128,128,.16)}   
 
 html{scrollbar-gutter:stable}
+
+html:not(.avec-prix) :is(#tarifs,a[href$="#tarifs"]){display:none}
 html,body{overflow-x:clip}   
 body{
   margin:0;background:var(--cream);color:var(--ink);
@@ -1005,7 +1008,7 @@ footer .logo{color:var(--ink)}
       <button class="mode" role="tab" aria-selected="false" data-mode="heure">À l’heure</button>
     </div>
 
-    <form class="booking glass anim-hero-widget" id="req" action="https://wa.me/32471984401" novalidate>
+    <form class="booking glass anim-hero-widget" id="req" data-avance="zaventem" action="https://wa.me/32471984401" novalidate>
       <p class="bk-oblig">* obligatoire</p>
       <div class="bk-grid">
         <div class="fld">
@@ -1046,9 +1049,115 @@ footer .logo{color:var(--ink)}
       </div>
       <p class="bk-note prix-court" id="note-prix"><span>Bruxelles – Zaventem, dans les deux sens&nbsp;: 40&nbsp;à&nbsp;49&nbsp;€ par&nbsp;voiture, TVA&nbsp;comprise</span><span hidden>À l’heure&nbsp;: 45&nbsp;€/h, minimum&nbsp;3&nbsp;heures, TVA&nbsp;comprise</span></p>
       <p class="bk-note" id="out">Le prix vous est annoncé avant la réservation. Aucun paiement à cette étape.</p>
+      <p class="bk-note retour" id="note-retour">Aller-retour&nbsp;? Ajoutez la date et l’heure du retour dans le message WhatsApp.</p>
       <script>
       
       window.DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+      (function () {
+        var par = function (id) { return document.getElementById(id); }, deux = function (n) { return String(n).padStart(2, "0"); };
+        var jour = par("d"), heure = par("h"), hachage = (location.hash || "").replace("#", "").toLowerCase(), avance = par("req").dataset.avance || "";
+
+        
+        var iso = function (x) { return x.getFullYear() + "-" + deux(x.getMonth() + 1) + "-" + deux(x.getDate()); };
+        var ajouter = function (liste, valeur, texte) { var o = document.createElement("option"); o.value = valeur; o.textContent = texte; liste.appendChild(o); };
+        var simple = new Intl.DateTimeFormat("fr-BE", { day: "numeric", month: "short" }), semaine = new Intl.DateTimeFormat("fr-BE", { weekday: "short", day: "numeric", month: "short" });
+        var auj = new Date(), sepH = document.documentElement.lang === "fr" ? " h " : ":", i, x;   
+        for (i = 0; i < 90; i++) {
+          x = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + i);   
+          
+          ajouter(jour, iso(x), i === 0 ? "Aujourd’hui, " + simple.format(x) : i === 1 ? "Demain, " + simple.format(x) : semaine.format(x));
+        }
+        for (i = 0; i < 96; i++) ajouter(heure, deux(i >> 2) + ":" + deux(i % 4 * 15), deux(i >> 2) + sepH + deux(i % 4 * 15));
+        
+        window.proposerDepart = function () {
+          var c = new Date(Date.now() + 2.25 * 3600000);
+          c.setMinutes(Math.ceil(c.getMinutes() / 15) * 15, 0, 0);
+          if (c.getDate() !== new Date().getDate()) c.setHours(8, 0, 0, 0);
+          jour.value = iso(c); heure.value = deux(c.getHours()) + ":" + deux(c.getMinutes());
+        };
+        window.proposerDepart();
+        [jour, heure].forEach(function (c) { c.addEventListener("change", function () { window.departTouche = true; }); });
+
+        
+        window.atterrit = function () {
+          var m = document.querySelector('.mode[aria-selected="true"]'), a = par("a").value;
+          return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
+            && !/[oô]tel\b|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
+        };
+        window.etiqueterHeure = function () {
+          var l = document.querySelector('label[for="h"] .lib'), vol = window.atterrit();
+          if (l) l.textContent = vol ? "Heure d’atterrissage" : "Heure de prise en charge";
+          par("err-h").textContent = vol ? "Choisissez l’heure d’atterrissage." : "Choisissez l’heure de prise en charge.";
+        };
+
+        
+        var modeCourse = function (horaire) {
+          document.querySelectorAll(".mode").forEach(function (o) { o.setAttribute("aria-selected", (o.dataset.mode === "heure") === horaire ? "true" : "false"); });
+          var f = par("fld-dest"), c = f.querySelector("input"), px = par("note-prix"), retour = par("note-retour");
+          f.querySelector(".lib").textContent = horaire ? "Durée (min. 3 h)" : "Destination";
+          par("err-b").textContent = horaire ? "Indiquez la durée souhaitée en heures (par exemple 3 heures)." : "Indiquez la destination.";
+          c.placeholder = horaire ? "3 heures, 5 heures…" : "Adresse, aéroport, hôtel…";
+          c.dataset.pasDAdresse = horaire ? "1" : "";   
+          if (px) { px.children[0].hidden = horaire; px.children[1].hidden = !horaire; }
+          if (retour) retour.hidden = horaire;
+        };
+        document.querySelectorAll(".mode").forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.getAttribute("aria-selected") === "true") return;   
+            var horaire = b.dataset.mode === "heure", c = par("fld-dest").querySelector("input"), co = par("b-coord"), garde = c.garde || (c.garde = {}), li = par("ac-b"), croix;
+            if (window.sansErreurs) window.sansErreurs();
+            garde[horaire ? "trajet" : "heure"] = [c.value, co ? co.value : ""];   
+            var avant = garde[b.dataset.mode] || ["", ""];
+            c.value = avant[0]; if (co) co.value = avant[1];
+            croix = c.parentNode && c.parentNode.querySelector(".effacer"); if (croix) croix.hidden = !c.value;
+            modeCourse(horaire);
+            if (li) { li.hidden = true; li.innerHTML = ""; }
+            c.setAttribute("aria-expanded", "false");
+            
+            if (par("resa")) par("resa").hidden = true;
+            (window.libelleHeure || window.etiqueterHeure)();
+            if (window.remettreNote) window.remettreNote();
+            var g = document.querySelector(".bk-grid");
+            g.classList.remove("rejoue"); void g.offsetWidth; g.classList.add("rejoue");
+          });
+        });
+
+        
+        window.EPINGLES = [
+        { nom:"Aéroport de Zaventem", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
+          mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
+        { nom:"Aéroport de Charleroi", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
+          mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
+        { nom:"Gare de Bruxelles-Midi", det:"Saint-Gilles · Eurostar, TGV", lat:50.8358, lon:4.3363,
+          mots:"midi zuid gare eurostar thalys train bruxelles" },
+        { nom:"Gare de Bruxelles-Central", det:"Bruxelles", lat:50.8455, lon:4.3571,
+          mots:"central centraal gare train bruxelles" },
+        { nom:"Gare de Bruxelles-Nord", det:"Schaerbeek", lat:50.8598, lon:4.3607,
+          mots:"nord noord gare train bruxelles" },
+        { nom:"Gare de Bruxelles-Luxembourg", det:"Ixelles · Quartier européen", lat:50.8393, lon:4.3745,
+          mots:"luxembourg gare train europeen schuman" },
+        { nom:"Grand-Place de Bruxelles", det:"Bruxelles · centre", lat:50.8467, lon:4.3525,
+          mots:"grand place grote markt centre ville bruxelles" }
+        ];
+        
+        var CODES = { charleroi: /CRL/, zaventem: /BRU/, midi: /Eurostar/ }, DEPARTS = { "from-charleroi": /CRL/, "depuis-charleroi": /CRL/, "vanaf-charleroi": /CRL/ };
+        function ecrire(id, re) {   
+          var c = par(id), co = par(id + "-coord"), e = window.EPINGLES.filter(function (p) { return re.test(p.det); })[0], croix = c.parentNode && c.parentNode.querySelector(".effacer");
+          if (!e || !co || c.value) return false;
+          c.value = e.nom; co.value = e.lat.toFixed(6) + "," + e.lon.toFixed(6);
+          c.avance = [c.value, co.value];   
+          if (croix) {
+            croix.hidden = false;
+            croix.addEventListener("click", function () { c.value = co.value = ""; croix.hidden = true; (window.libelleHeure || window.etiqueterHeure)(); c.focus(); });
+          }
+          (window.libelleHeure || window.etiqueterHeure)();
+          return true;
+        }
+        window.preremplirDepart = function (code) { return !!DEPARTS[code] && ecrire("a", DEPARTS[code]); };
+        window.preremplir = function (code) { return !!CODES[code] && !DEPARTS[hachage] && par("b").dataset.pasDAdresse !== "1" && ecrire("b", CODES[code]); };
+        if (hachage === "heure" || avance === "heure") modeCourse(true);
+        [hachage, avance].forEach(function (code) { if (CODES[code]) window.preremplir(code); else if (DEPARTS[code]) window.preremplirDepart(code); });
+      })();
       window.ecrireNote = function (proche, vol) {   
         var sortie = document.getElementById("out"), sms = null;
         var dire = function (t) { t.split(/(\+32 471 98 44 01)/).forEach(function (m, i) { var x = document.createElement("span"); if (i % 2) { x.style.whiteSpace = "nowrap"; x.textContent = m; } sortie.appendChild(i % 2 ? x : document.createTextNode(m)); }); };   
@@ -1070,8 +1179,8 @@ footer .logo{color:var(--ink)}
         return sms;
       };
       if (window.MODE_CONTACT) window.ecrireNote(false, false);
+      else if (window.VUE_CHAUFFEUR) document.getElementById("out").textContent = "Vue chauffeur : prix affichés, aucun suivi.";
       </script>
-      <p class="bk-note retour" id="note-retour">Aller-retour&nbsp;? Ajoutez la date et l’heure du retour dans le message WhatsApp.</p>
 
       <div class="resa" id="resa" hidden>
         
@@ -1104,7 +1213,7 @@ footer .logo{color:var(--ink)}
   <p style="font-size:18px;line-height:30px;margin:0 0 18px">La prise en charge se fait à l’adresse que vous indiquez, à l’heure convenue, par un chauffeur agréé en berline récente, quatre passagers et leurs bagages. Le retour depuis Zaventem se réserve de la même façon&nbsp;: une course réservée à l’avance, confirmée par le chauffeur avant votre départ.</p>
   <p style="margin:14px 0 0"><a href="#reserver" style="display:inline-block;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px">Demander le prix de mon trajet</a></p>
 </div></section>
-<script>window.addEventListener("DOMContentLoaded", function () { window.preremplir && window.preremplir("zaventem"); });</script>
+<script>if (location.hash === "#prix") { document.body.style.minHeight = "400vh"; document.getElementById("prix").scrollIntoView(); window.addEventListener("DOMContentLoaded", function () { document.body.style.minHeight = ""; }); }</script>
 
 
 <section id="prestations">
@@ -1185,7 +1294,7 @@ footer .logo{color:var(--ink)}
       <figure class="pincard pc-bleu">
         <figcaption>
           <h3>Le vol est suivi.</h3>
-          <p>Votre numéro de vol dans le message WhatsApp suffit. Atterrissage retardé de quarante minutes ? La voiture arrive quarante minutes plus tard, sans que vous ayez à prévenir.</p>
+          <p>Votre numéro de vol dans le message WhatsApp suffit. Atterrissage retardé de quarante minutes&nbsp;? La voiture arrive quarante minutes plus tard, sans que vous ayez à prévenir.</p>
         </figcaption>
       </figure>
       <figure class="pincard pc-creme">
@@ -1238,7 +1347,7 @@ footer .logo{color:var(--ink)}
       <div class="gl">
         <div class="gl-k">Par minute entamée</div>
         <div class="gl-v" data-t="prixParMinute">—</div>
-        <div class="gl-n">sur les 35 premières minutes</div>
+        <div class="gl-n">sur les 30 premières minutes</div>
       </div>
       <div class="gl">
         <div class="gl-k">Minimum de course</div>
@@ -1246,7 +1355,7 @@ footer .logo{color:var(--ink)}
       </div>
     </div>
 
-    <p class="small" style="margin:20px 0 40px">Le montant tient compte de la circulation au jour et à l’heure de votre départ. Il est un maximum : vous ne paierez jamais plus. Brussels Airport : jamais plus de 49&nbsp;€ depuis une adresse de la Région bruxelloise.</p>
+    <p class="small" style="margin:20px 0 40px">Le montant tient compte de la circulation au jour et à l’heure de votre départ. Il est un maximum&nbsp;: vous ne paierez jamais plus. Brussels Airport&nbsp;: jamais plus de 49&nbsp;€ depuis une adresse de la Région bruxelloise.</p>
 
     <table class="tt reveal" id="exemples-tarifs" aria-label="Exemples de montants depuis le centre de Bruxelles">
       <thead><tr><th scope="col">Depuis le centre de Bruxelles</th><th scope="col" class="n">Distance</th><th scope="col" class="n">Nuit</th><th scope="col" class="n">Journée</th><th scope="col" class="n">Heure de pointe</th></tr></thead>
@@ -1316,15 +1425,15 @@ footer .logo{color:var(--ink)}
     </details>
     <details>
       <summary>Que se passe-t-il si mon vol a du retard&nbsp;?</summary>
-      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp : l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet. L’heure d’attente comprise commence à ce moment-là ; au-delà, l’attente est facturée.</p></div>
+      <div class="a"><p>Ajoutez votre numéro de vol dans le message WhatsApp&nbsp;: l’arrivée réelle est suivie. Le chauffeur se cale sur l’heure d’atterrissage effective, pas sur celle du billet. L’heure d’attente comprise commence à ce moment-là&nbsp;; au-delà, l’attente est facturée.</p></div>
     </details>
     <details>
       <summary>Le prix peut-il changer après&nbsp;?</summary>
-      <div class="a"><p>Pour le trajet demandé, il ne peut pas augmenter : le montant annoncé est un maximum, TVA comprise — si la course est plus courte que prévu, il peut être inférieur. Peuvent s’ajouter ce que vous demandez en plus, et l’attente au-delà de l’heure comprise à l’aéroport.</p></div>
+      <div class="a"><p>Pour le trajet demandé, il ne peut pas augmenter&nbsp;: le montant annoncé est un maximum, TVA comprise — si la course est plus courte que prévu, il peut être inférieur. Peuvent s’ajouter ce que vous demandez en plus, et l’attente au-delà de l’heure comprise à l’aéroport.</p></div>
     </details>
     <details>
       <summary>Comment régler&nbsp;?</summary>
-      <div class="a"><p>Sur place, à la fin de la course. Au-delà de 50&nbsp;km ou de 100&nbsp;€, la moitié peut être demandée à la réservation : le chauffeur vous le dit avec le prix. Une facture au nom de votre société est établie sur simple demande, à signaler au moment de la réservation.</p></div>
+      <div class="a"><p>Sur place, à la fin de la course. Au-delà de 50&nbsp;km ou de 100&nbsp;€, la moitié peut être demandée à la réservation&nbsp;: le chauffeur vous le dit avec le prix. Une facture au nom de votre société est établie sur simple demande, à signaler au moment de la réservation.</p></div>
     </details>
     <details>
       <summary>Roulez-vous en dehors de Bruxelles&nbsp;?</summary>
@@ -1342,21 +1451,25 @@ footer .logo{color:var(--ink)}
         <div class="a">
           
           <p><b>Activité réglementée</b> — Service de taxis soumis à autorisation de la Région de Bruxelles-Capitale (ordonnance du 9 juin 2022). </p>
-          <p><b>Tarifs</b> — Les tarifs publiés sur ce site respectent l’arrêté du 6 octobre 2022 relatif aux tarifs des services de taxis. Le montant annoncé avant la réservation est un maximum ; il ne peut être dépassé.</p>
-          <p><b>Hébergement</b> — Site statique. Photographies d’illustration en attendant celles du véhicule.</p>
+          <p><b>Tarifs</b> — Les tarifs publiés sur ce site respectent l’arrêté du 6 octobre 2022 relatif aux tarifs des services de taxis. Le montant annoncé avant la réservation est un maximum&nbsp;; il ne peut être dépassé.</p>
+          <p><b>Hébergement</b> — GitHub Pages (GitHub, Inc.). Photographies d’illustration en attendant celles du véhicule.</p>
         </div>
       </details>
 
       <details id="confidentialite">
         <summary>Confidentialité et données personnelles</summary>
         <div class="a">
-          <p><b>Ce que nous collectons</b> — Lorsque vous demandez une réservation, vous nous communiquez votre nom, votre numéro de téléphone, les adresses de départ et d’arrivée, la date et l’heure du trajet et, le cas échéant, un numéro de vol. Rien d’autre.</p>
-          <p><b>Pourquoi</b> — Uniquement pour organiser et exécuter la course demandée, et vous en confirmer le montant. Base légale : l’exécution du contrat de transport que vous sollicitez.</p>
-          <p><b>Comment ça transite</b> — La demande vous est proposée sous forme de message WhatsApp que vous envoyez vous-même, depuis votre téléphone, au numéro professionnel du chauffeur. Le site ne conserve aucune de ces données sur un serveur.</p>
-          <p><b>Adresses saisies</b> — Pour vous proposer des adresses au fil de la frappe et calculer la distance, le site interroge des services cartographiques libres (Photon, OpenStreetMap). Seuls le texte tapé et les coordonnées du trajet leur sont transmis, jamais votre identité.</p>
-          <p><b>Mesure d’audience</b> — Le site utilise le tag Google Ads et peut utiliser le pixel Meta pour mesurer l’efficacité de la publicité, uniquement si vous l’acceptez dans le bandeau : avant votre choix, et si vous refusez, ils ne sont pas chargés. Avec votre accord, ils déposent des cookies et des données dans le stockage de votre navigateur (par exemple _gcl_au et _gcl_ls), et votre choix est gardé 180 jours. Vous pouvez retirer votre accord à tout moment via le lien « Gérer mes cookies » en bas de page : ces cookies et ces données sont alors effacés. Référence de suivi : si vous arrivez sur ce site depuis une annonce Google, que vous avez accepté le bandeau et que vous nous contactez, une courte référence (ex. « réf. T7K4QX ») est ajoutée à votre message. Elle nous permet de savoir quelles annonces mènent à de vraies courses. Nous enregistrons avec elle l’action effectuée (prix calculé, message, appel) et le montant du devis. Elle est reliée uniquement à l’identifiant technique du clic sur l’annonce, jamais à votre nom ou à votre numéro, et elle est effacée après 90 jours. Pendant votre visite, l’identifiant du clic est gardé dans le stockage de session du navigateur, vidé à la fermeture de l’onglet ou au retrait de votre accord. Sans votre accord, aucune référence de suivi n’est créée. Un simple numéro de demande (ex. « réf. DZ7QX4 ») peut être ajouté à votre message pour que nous retrouvions votre demande : sa deuxième lettre indique seulement la page du site d’où vous écrivez (par exemple Z pour la page Zaventem), le reste est tiré au hasard ; il n’est relié à aucun clic ni à aucune donnée personnelle, n’est enregistré nulle part et ne part qu’avec le message que vous choisissez d’envoyer.</p>
-          <p><b>Vos droits</b> — Accès, rectification, effacement, opposition : écrivez à contact@transfer.brussels. Vous pouvez aussi saisir l’Autorité de protection des données (autoriteprotectiondonnees.be).</p>
-          <p><b>Conservation</b> — Le chauffeur conserve les informations de la course le temps nécessaire à son exécution, sa facturation et ses obligations réglementaires, puis les supprime.</p>
+          <p><b>Ce que nous collectons</b> — Lorsque vous demandez une réservation, vous nous communiquez les adresses de départ et d’arrivée (ou la durée souhaitée, à l’heure), la date et l’heure du trajet, le numéro de téléphone d’où part votre message et, si vous le souhaitez, votre nom, un numéro où vous joindre et des précisions (numéro de vol, bagages).</p>
+          <p><b>Pourquoi</b> — Pour organiser, exécuter et facturer la course demandée, et vous en confirmer le montant. Base légale&nbsp;: l’exécution du contrat de transport que vous sollicitez et, pour la facturation, les obligations légales du transporteur.</p>
+          <p><b>Comment votre demande est transmise</b> — La demande vous est proposée sous forme de message WhatsApp ou de SMS, que vous envoyez vous-même, depuis votre téléphone, au numéro professionnel du chauffeur. Dès que vous ouvrez WhatsApp, celui-ci reçoit le texte de la demande pour l’afficher dans votre message&nbsp;; le chauffeur ne le reçoit que si vous l’envoyez. Le site ne conserve aucune de ces données sur un serveur.</p>
+          <p><b>Adresses saisies</b> — Pour vous proposer des adresses au fil de la frappe et calculer la distance, le site interroge des services cartographiques libres (Photon et OSRM, sur les données d’OpenStreetMap). Ils reçoivent le texte tapé, les coordonnées du trajet et, comme tout site que l’on consulte, votre adresse IP, jamais votre nom ni votre numéro.</p>
+          <p><b>Mesure publicitaire</b> — Le site utilise le tag Google Ads pour mesurer l’efficacité de la publicité, uniquement si vous l’acceptez dans le bandeau&nbsp;: avant votre choix, et si vous refusez, il n’est pas chargé. Avec votre accord, il dépose des cookies et des données dans le stockage de votre navigateur (par exemple _gcl_au et _gcl_ls) et indique à Google les pages vues et les actions effectuées (demande de prix, ouverture de WhatsApp ou du SMS, appel), avec l’estimation calculée par le site. Il ne sert pas à personnaliser des annonces. Votre choix est gardé 180 jours. Vous pouvez retirer votre accord à tout moment via le lien «&nbsp;Gérer mes cookies&nbsp;» en bas de page&nbsp;: ces cookies et ces données sont alors effacés.</p>
+          <p><b>Référence de suivi</b> — Si vous arrivez d’une annonce Google et que vous avez accepté le bandeau, nous notons dans un relevé hébergé par Google une courte référence (ex. «&nbsp;réf. T7K4QX&nbsp;»), l’identifiant technique du clic sur l’annonce, l’heure, la page, votre accord, l’action effectuée (arrivée sur le site, demande de prix, message, appel) et l’estimation calculée par le site. Si vous nous écrivez, cette référence est ajoutée à votre message&nbsp;: elle nous permet de savoir quelles annonces mènent à de vraies courses. Quand la course a eu lieu, nous communiquons à Google, pour cette mesure, la référence, l’identifiant du clic, la date et le prix de la course. Ce relevé ne contient ni votre nom ni votre numéro&nbsp;; la référence et l’identifiant du clic y sont effacés après 90 jours. Pendant votre visite, l’identifiant du clic est aussi gardé dans le stockage de session du navigateur, vidé à la fermeture de l’onglet ou au retrait de votre accord. Sans votre accord, aucune référence de suivi n’est créée.</p>
+          <p><b>Numéro de demande</b> — Sans référence de suivi, un simple numéro (ex. «&nbsp;réf. DZ7QX4&nbsp;») est ajouté à votre message pour que nous retrouvions votre demande&nbsp;: sa deuxième lettre indique seulement la page du site d’où vous écrivez (par exemple Z pour la page Zaventem), le reste est tiré au hasard. Il n’est relié à aucun clic et ne dit rien de vous&nbsp;; le site ne l’enregistre pas, il ne part qu’avec votre demande.</p>
+          <p><b>Qui reçoit vos données</b> — Votre demande&nbsp;: ceux qui organisent et effectuent la course, par WhatsApp (groupe Meta) ou par SMS, selon votre choix. Votre visite&nbsp;: GitHub, qui héberge le site et enregistre l’adresse IP des visiteurs pour la sécurité (intérêt légitime). Avec votre accord seulement&nbsp;: Google, pour la mesure décrite plus haut, et l’agence qui gère ce site et ses annonces.</p>
+          <p><b>Hors de l’Union européenne</b> — GitHub, Google et Meta peuvent traiter des données aux États-Unis, sur la base du cadre de protection des données UE–États-Unis (décision d’adéquation (UE) 2023/1795) ou, à défaut, des clauses contractuelles types de la Commission européenne. L’agence est établie au Royaume-Uni, dont la Commission reconnaît la protection des données comme adéquate (décision (UE) 2021/1772). Pour une copie de ces garanties, écrivez à contact@transfer.brussels.</p>
+          <p><b>Vos droits</b> — Rien ne vous oblige à donner ces informations, mais sans les adresses, la date et l’heure, la course ne peut pas être organisée. Accès, rectification, effacement, limitation, opposition, portabilité (recevoir vos données dans un format courant)&nbsp;: écrivez à contact@transfer.brussels. Vous pouvez aussi saisir l’Autorité de protection des données (autoriteprotectiondonnees.be).</p>
+          <p><b>Conservation</b> — Le chauffeur conserve les informations de la course le temps de l’exécuter, de la facturer et de remplir ses obligations réglementaires, puis les supprime.</p>
         </div>
       </details>
 
@@ -1365,8 +1478,8 @@ footer .logo{color:var(--ink)}
         <div class="a">
           <p><b>Réservation</b> — Une course est réservée lorsque le chauffeur vous l’a confirmée, par WhatsApp ou par téléphone. Une demande envoyée n’est pas encore une réservation.</p>
           <p><b>Montant</b> — Pour le trajet demandé, le montant annoncé est un maximum, TVA comprise. Il ne peut pas augmenter, y compris en cas d’embouteillage. Si la course est plus courte que prévu, le montant réellement dû peut être inférieur.</p>
-          <p><b>Modifications</b> — Un arrêt supplémentaire ou un changement de destination se décide avant le départ ; le nouveau montant vous est annoncé avant que vous l’acceptiez.</p>
-          <p><b>Aéroport</b> — Communiquez votre numéro de vol : le chauffeur se cale sur l’heure d’atterrissage réelle.</p>
+          <p><b>Modifications</b> — Un arrêt supplémentaire ou un changement de destination se décide avant le départ&nbsp;; le nouveau montant vous est annoncé avant que vous l’acceptiez.</p>
+          <p><b>Aéroport</b> — Communiquez votre numéro de vol&nbsp;: le chauffeur se cale sur l’heure d’atterrissage réelle.</p>
           <p><b>Paiement</b> — Sur place, à la fin de la course, sauf la part qui peut être demandée à la réservation au-delà de 50&nbsp;km ou de 100&nbsp;€. Facture au nom de votre société sur demande, à signaler à la réservation.</p>
           <p><b>Longues distances</b> — Pour une course de plus de 50&nbsp;km ou dont le montant estimé dépasse 100&nbsp;€, une provision égale à la moitié du montant estimé peut être demandée à la réservation, conformément à la réglementation bruxelloise.</p>
           <p><b>Annulation</b> — Prévenez le plus tôt possible, par WhatsApp ou par téléphone.</p>
@@ -1481,15 +1594,6 @@ window.TARIFS = {
   var ROUTEUR = "https://router.project-osrm.org/route/v1/driving/";  
   var form = document.getElementById("req");
   var sortie = document.getElementById("out");
-  
-  if (window.MODE_CONTACT) {
-    var _go = document.querySelector('#req [type=submit]'); if (_go) _go.textContent = "Demander le prix";
-    
-    var _tarifs = document.getElementById("tarifs"); if (_tarifs) _tarifs.style.display = "none";
-    document.querySelectorAll('a[href="#tarifs"], a[href$="/#tarifs"]').forEach(function (a) { a.style.display = "none"; });
-  } else if (window.VUE_CHAUFFEUR) {
-    sortie.textContent = "Vue chauffeur : prix affichés, aucun suivi.";
-  }
   if (!form || !sortie || !window.TARIFS) return;
   var G = window.TARIFS.grille || {};
 
@@ -1657,41 +1761,10 @@ window.TARIFS = {
     sortie.appendChild(p);
   }
 
-  
   var champDate = document.getElementById("d");
   var champHeure = document.getElementById("h");
-
   
-  (function remplirDateEtHeure() {
-    var iso = function (d) {
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")
-           + "-" + String(d.getDate()).padStart(2, "0");
-    };
-    var auj = new Date(); auj.setHours(0, 0, 0, 0);
-    for (var i = 0; i < 90; i++) {
-      var d = new Date(auj.getTime() + i * 86400000);
-      var o = document.createElement("option");
-      o.value = iso(d);
-      var lib = d.toLocaleDateString("fr-BE", { weekday: "short", day: "numeric", month: "short" });
-      
-      var jour = d.toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
-      o.textContent = i === 0 ? "Aujourd’hui, " + jour : (i === 1 ? "Demain, " + jour : lib);
-      champDate.appendChild(o);
-    }
-    var sepH = document.documentElement.lang === "fr" ? " h " : ":";   
-    for (var h = 0; h < 24; h++) for (var q = 0; q < 60; q += 15) {
-      var t = document.createElement("option");
-      t.value = String(h).padStart(2, "0") + ":" + String(q).padStart(2, "0");
-      t.textContent = String(h).padStart(2, "0") + sepH + String(q).padStart(2, "0");
-      champHeure.appendChild(t);
-    }
-    
-    var cible = new Date(Date.now() + 2.25 * 3600000);
-    cible.setMinutes(Math.ceil(cible.getMinutes() / 15) * 15, 0, 0);
-    if (cible.getDate() !== new Date().getDate()) { cible.setHours(8, 0, 0, 0); }
-    champDate.value = iso(cible);
-    champHeure.value = String(cible.getHours()).padStart(2, "0") + ":" + String(cible.getMinutes()).padStart(2, "0");
-  })();
+  if (!window.departTouche) window.proposerDepart();
 
   function dateLisible(iso) {
     var d = new Date(iso + "T12:00");
@@ -1707,17 +1780,8 @@ window.TARIFS = {
   function departProche() { var d = departChoisi(); return !!d && d.getTime() - Date.now() < 120 * 60 * 1000; }
 
   
-  function atterrit() {
-    var m = document.querySelector('.mode[aria-selected="true"]'), a = document.getElementById("a").value;
-    return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
-      && !/[oô]tel\b|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
-  }
-  window.libelleHeure = function () {
-    var l = document.querySelector('label[for="h"] .lib'), e = document.getElementById("err-h"), vol = atterrit();
-    if (l) l.textContent = vol ? "Heure d’atterrissage" : "Heure de prise en charge";
-    e.textContent = vol ? "Choisissez l’heure d’atterrissage." : "Choisissez l’heure de prise en charge.";
-    noteBouton();
-  };
+  var atterrit = window.atterrit;
+  window.libelleHeure = function () { window.etiqueterHeure(); noteBouton(); };
 
   
   var DOIGT = window.DOIGT, parSms = false, etatNote = "";
@@ -1726,8 +1790,6 @@ window.TARIFS = {
     var m = document.querySelector('.mode[aria-selected="true"]'), heure = !!m && m.dataset.mode === "heure", proche = departProche(), vol = atterrit(), etat = [heure, proche, vol].join();
     if (!force && etat === etatNote) return;
     etatNote = etat;
-    var px = document.getElementById("note-prix");
-    if (px) { px.children[0].hidden = heure; px.children[1].hidden = !heure; }
     var sms = window.ecrireNote(proche, vol);
     if (sms) sms.addEventListener("click", function (e) {
       e.preventDefault(); parSms = true;
@@ -1992,41 +2054,6 @@ window.TARIFS = {
 
 <script>
 document.getElementById("y").textContent = new Date().getFullYear();
-document.querySelectorAll(".mode").forEach(function (b) {
-  b.addEventListener("click", function () {
-    if (b.getAttribute("aria-selected") === "true") return;   
-    document.querySelectorAll(".mode").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
-    b.setAttribute("aria-selected", "true");
-    var horaire = b.dataset.mode === "heure";
-    var dest = document.getElementById("fld-dest");
-    dest.querySelector(".lib").textContent = horaire ? "Durée (min. 3 h)" : "Destination";
-    if (window.sansErreurs) window.sansErreurs();
-    if (window.libelleHeure) window.libelleHeure();
-    var retour = document.getElementById("note-retour"); if (retour) retour.hidden = horaire;   
-    document.getElementById("err-b").textContent = horaire ? "Indiquez la durée souhaitée en heures (par exemple 3 heures)." : "Indiquez la destination.";
-    var i = dest.querySelector("input"), co = document.getElementById(i.id + "-coord"), garde = i.garde || (i.garde = {});
-    garde[horaire ? "trajet" : "heure"] = [i.value, co ? co.value : ""];   
-    var avant = garde[b.dataset.mode] || ["", ""];
-    i.placeholder = horaire ? "3 heures, 5 heures…" : "Adresse, aéroport, hôtel…";
-    i.value = avant[0];
-    
-    i.dataset.pasDAdresse = horaire ? "1" : "";
-    var li = document.getElementById("ac-" + i.id);
-    if (li) { li.hidden = true; li.innerHTML = ""; }
-    i.setAttribute("aria-expanded", "false");
-    if (co) co.value = avant[1];
-    
-    var out = document.getElementById("out");
-    if (window.remettreNote) window.remettreNote(); else if (out) out.innerHTML = "";   
-    var resa = document.getElementById("resa");
-    if (resa) resa.hidden = true;
-    var g = document.querySelector(".bk-grid");
-    g.classList.remove("rejoue"); void g.offsetWidth; g.classList.add("rejoue");
-  });
-});
-
-
-
 
 (function () {
   
@@ -2456,59 +2483,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
 
 (function () {
-  var EPINGLES = [
-    { nom:"Aéroport de Zaventem", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
-      mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
-    { nom:"Aéroport de Charleroi", det:"Charleroi · CRL", lat:50.4592, lon:4.4525,
-      mots:"charleroi crl aeroport bruxelles sud gosselies ryanair avion vol" },
-    { nom:"Gare de Bruxelles-Midi", det:"Saint-Gilles · Eurostar, TGV", lat:50.8358, lon:4.3363,
-      mots:"midi zuid gare eurostar thalys train bruxelles" },
-    { nom:"Gare de Bruxelles-Central", det:"Bruxelles", lat:50.8455, lon:4.3571,
-      mots:"central centraal gare train bruxelles" },
-    { nom:"Gare de Bruxelles-Nord", det:"Schaerbeek", lat:50.8598, lon:4.3607,
-      mots:"nord noord gare train bruxelles" },
-    { nom:"Gare de Bruxelles-Luxembourg", det:"Ixelles · Quartier européen", lat:50.8393, lon:4.3745,
-      mots:"luxembourg gare train europeen schuman" },
-    { nom:"Grand-Place de Bruxelles", det:"Bruxelles · centre", lat:50.8467, lon:4.3525,
-      mots:"grand place grote markt centre ville bruxelles" }
-  ];
-
-  
-  var CODES = { charleroi: /CRL/, zaventem: /BRU/, midi: /Eurostar/ };
-  
-  var DEPARTS = { "from-charleroi": /CRL/, "depuis-charleroi": /CRL/, "vanaf-charleroi": /CRL/ };
-  function epingle(re) {
-    for (var k = 0; k < EPINGLES.length; k++) { if (re.test(EPINGLES[k].det)) return EPINGLES[k]; }
-    return null;
-  }
-  window.preremplirDepart = function (code) {
-    var re = DEPARTS[code]; if (!re) return false;
-    var it = epingle(re), a = document.getElementById("a"), ac = document.getElementById("a-coord");
-    if (!it || !a || !ac || a.value) return false;
-    a.value = it.nom;
-    ac.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
-    if (window.libelleHeure) window.libelleHeure();
-    return true;
-  };
-  window.preremplir = function (code) {
-    var re = CODES[code]; if (!re) return false;
-    if (DEPARTS[(location.hash || "").replace("#", "").toLowerCase()]) return false;   
-    var it = null;
-    for (var k = 0; k < EPINGLES.length; k++) { if (re.test(EPINGLES[k].det)) { it = EPINGLES[k]; break; } }
-    var b = document.getElementById("b"), bc = document.getElementById("b-coord");
-    if (!it || !b || !bc || b.value || b.dataset.pasDAdresse === "1") return false;   
-    b.value = it.nom;
-    bc.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
-    return true;
-  };
-  window.modeHeure = function () {
-    var m = document.querySelector('.mode[data-mode="heure"]');
-    if (m && m.getAttribute("aria-selected") !== "true") m.click();
-  };
-  var hachage = (location.hash || "").replace("#", "").toLowerCase();
-  if (hachage === "heure") window.modeHeure(); else if (CODES[hachage]) window.preremplir(hachage);
-  else if (DEPARTS[hachage]) window.preremplirDepart(hachage);
-
+  var EPINGLES = window.EPINGLES;   
   var SCORE = { aerodrome:100, terminal:95, station:85, halt:70, hotel:70, hostel:55,
                 hospital:65, university:50, college:45, museum:40, attraction:40,
                 stadium:45, theatre:40, convention_centre:50, townhall:45,
@@ -2732,6 +2707,8 @@ document.querySelectorAll(".mode").forEach(function (b) {
 
     
     var effacer = input.parentNode.querySelector(".effacer");
+    
+    champCoord.value = input.avance && input.value === input.avance[0] ? input.avance[1] : "";
     function majCroix() { if (effacer) effacer.hidden = !input.value; }
     if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
     majCroix();
@@ -2855,7 +2832,7 @@ document.querySelectorAll(".mode").forEach(function (b) {
     if (AW && !/^__/.test(AW)) window["ga-disable-" + AW] = !ok;
     
     if (!ok && window.__googleCharge && !window.google_tag_manager && window.dataLayer) { window.dataLayer.length = 0; window.__fileVidee = true; }
-    if (window.__googleCharge && window.gtag) { try { window.gtag("consent", "update", { "ad_storage": g, "ad_user_data": g, "ad_personalization": g, "analytics_storage": g }); } catch (e) {} }
+    if (window.__googleCharge && window.gtag) { try { window.gtag("consent", "update", { "ad_storage": g, "ad_user_data": g, "ad_personalization": "denied", "analytics_storage": g }); } catch (e) {} }
     if (window.fbq) { try { window.fbq("consent", ok ? "grant" : "revoke"); } catch (e) {} }
     if (!ok) effacer();
     var retire = actif && !ok && !!(window.__googleCharge || window.fbq);
