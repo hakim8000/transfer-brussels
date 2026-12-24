@@ -98,6 +98,8 @@ window.VUE_CHAUFFEUR = (function () {
     var v = new URLSearchParams(location.search).get("vue");
     if (v === "chauffeur-tb") localStorage.setItem("tb_vue", "chauffeur");
     if (v === "client") localStorage.removeItem("tb_vue");
+    
+    if (v === "chauffeur-tb" || v === "client") try { history.replaceState(null, "", location.pathname + location.hash); } catch (er) {}
     return localStorage.getItem("tb_vue") === "chauffeur";
   } catch (e) { return false; }
 })();
@@ -146,7 +148,6 @@ window.refSuivi = (function () {
   };
 })();
 
-
 window.refDemande = (function () {
   var A = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", v = new Uint32Array(4), i, p = location.pathname, h = (location.hash || "").toLowerCase();
   
@@ -159,7 +160,6 @@ window.refDemande = (function () {
 })();
 window.refCode = function () { return (window.refSuivi && window.refSuivi()) || window.refDemande(); };
 window.refTexte = function (base) { return base + " (ref. " + window.refCode() + ")"; };
-
 
 window.evt = function (nom, data) { try { if (window.fbq) fbq('track', nom, data || {}); } catch (e) {} };
 </script>
@@ -415,7 +415,7 @@ section{padding-block:var(--s-7xl)}
 .bk-note.retour{margin-top:-8px}   
 .booking:has(#resa:not([hidden])) :is(.retour,.prix-court){display:none}
 
-.bk-note.prix-court{color:#fff;font-weight:500;margin-bottom:-8px;text-wrap:balance}
+.bk-note.fete,.bk-note.prix-court{color:#fff;font-weight:500;margin-bottom:-8px;text-wrap:balance}
 .bk-note a{color:#fff;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 2px;margin:-12px -2px}   
 
 @media (max-width:1023.98px){
@@ -777,6 +777,8 @@ footer .logo{color:var(--ink)}
 }
 
 .accord-fenetre .bar{z-index:9999}
+
+.accord-fenetre .wa-flot{z-index:9999}
 @media (prefers-reduced-motion:reduce){ .wa-flot{transition:none} }
 
 
@@ -944,6 +946,8 @@ footer .logo{color:var(--ink)}
 
 .prix{margin:0 0 22px;padding:16px 18px;border-left:4px solid currentColor;background:rgba(0,0,0,.04);font-size:16px;line-height:24px;letter-spacing:.15px}
 #prix,#mentions,#confidentialite,#conditions{scroll-margin-top:104px}
+
+@media (max-width:1023.98px){#questions,#zones{scroll-margin-top:24px}}
 .prix p{margin:0;max-width:none}
 .prix .prix-t{font-size:18px;line-height:26px;font-weight:600}
 .prix-g{margin-top:14px}
@@ -1048,6 +1052,7 @@ footer .logo{color:var(--ink)}
         </div>
       </div>
       <p class="bk-note prix-court" id="note-prix"><span>Vanuit Brussel: in de stad&nbsp;30&nbsp;tot&nbsp;45&nbsp;€, Zaventem&nbsp;40&nbsp;tot&nbsp;49&nbsp;€, Charleroi&nbsp;100&nbsp;tot&nbsp;130&nbsp;€</span><span hidden>Per uur: 45&nbsp;€ per uur, minstens&nbsp;3&nbsp;uur, btw&nbsp;inbegrepen</span></p>
+      <p class="bk-note fete" id="note-fete">Oudjaar, 31 december: reserveer op tijd.</p>
       <p class="bk-note" id="out">Het bedrag wordt u vóór de reservatie meegedeeld. In deze stap betaalt u niets.</p>
       <p class="bk-note retour" id="note-retour">Heen en terug? Zet de datum en het uur van de terugrit in uw WhatsApp-bericht.</p>
       <script>
@@ -1055,34 +1060,76 @@ footer .logo{color:var(--ink)}
       window.DOIGT = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
       (function () {
         var par = function (id) { return document.getElementById(id); }, deux = function (n) { return String(n).padStart(2, "0"); };
+        var fete = function () { if (Date.now() >= Date.parse("2026-12-31T18:00:00+01:00")) par("note-fete").hidden = true; }; fete(); if (window.setInterval) window.setInterval(fete, 30000);
         var jour = par("d"), heure = par("h"), hachage = (location.hash || "").replace("#", "").toLowerCase(), avance = par("req").dataset.avance || "";
 
-        
         var iso = function (x) { return x.getFullYear() + "-" + deux(x.getMonth() + 1) + "-" + deux(x.getDate()); };
         var ajouter = function (liste, valeur, texte) { var o = document.createElement("option"); o.value = valeur; o.textContent = texte; liste.appendChild(o); };
-        var simple = new Intl.DateTimeFormat("nl-BE", { day: "numeric", month: "short" }), semaine = new Intl.DateTimeFormat("nl-BE", { weekday: "short", day: "numeric", month: "short" });
-        var auj = new Date(), sepH = document.documentElement.lang === "fr" ? " h " : ":", i, x;   
-        for (i = 0; i < 90; i++) {
-          x = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + i);   
-          
-          ajouter(jour, iso(x), i === 0 ? "Vandaag, " + simple.format(x) : i === 1 ? "Morgen, " + simple.format(x) : semaine.format(x));
-        }
+        var simple = new Intl.DateTimeFormat("nl-BE", { day: "numeric", month: "short" }), semaine = new Intl.DateTimeFormat("nl-BE", { weekday: "short", day: "numeric", month: "short" }),
+            annee = new Intl.DateTimeFormat("nl-BE", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+        
+        var sepH = document.documentElement.lang === "fr" ? " h " : ":", ecritLe = "", propose = "", i;
+        
+        window.heureBelge = function () {
+          var d = new Date(), p = {}, b;
+          try {
+            new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" })
+              .formatToParts(d).forEach(function (m) { p[m.type] = +m.value; });
+            b = new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+          } catch (e) {}
+          return b && !isNaN(b.getTime()) ? b : d;
+        };
+        
+        var ecrireJours = function (auj, garde) {
+          jour.textContent = "";
+          if (garde && garde < iso(auj)) ajouter(jour, garde, semaine.format(new Date(garde + "T12:00")));
+          for (var j = 0, x; j < 365; j++) {
+            
+            x = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + j);
+            
+            ajouter(jour, iso(x), j === 0 ? "Vandaag, " + simple.format(x) : j === 1 ? "Morgen, " + simple.format(x) : (j < 330 ? semaine : annee).format(x));
+          }
+          ecritLe = iso(auj);
+        };
+        ecrireJours(window.heureBelge());
         for (i = 0; i < 96; i++) ajouter(heure, deux(i >> 2) + ":" + deux(i % 4 * 15), deux(i >> 2) + sepH + deux(i % 4 * 15));
         
-        window.proposerDepart = function () {
-          var c = new Date(Date.now() + 2.25 * 3600000);
-          c.setMinutes(Math.ceil(c.getMinutes() / 15) * 15, 0, 0);
-          if (c.getDate() !== new Date().getDate()) c.setHours(8, 0, 0, 0);
-          jour.value = iso(c); heure.value = deux(c.getHours()) + ":" + deux(c.getMinutes());
+        window.proposerDepart = function (memeJour) {
+          var c = window.heureBelge(), auj = c.getDate();
+          c.setMinutes(Math.ceil((c.getMinutes() + 135) / 15) * 15, 0, 0);
+          if (c.getDate() !== auj) c.setHours(8, 0, 0, 0);
+          if (memeJour && iso(c) !== jour.value) return;
+          jour.value = propose = iso(c); heure.value = deux(c.getHours()) + ":" + deux(c.getMinutes());
         };
-        window.proposerDepart();
-        [jour, heure].forEach(function (c) { c.addEventListener("change", function () { window.departTouche = true; }); });
-
         
+        window.tenirDepart = function (douce) {
+          if (douce && (document.activeElement === jour || document.activeElement === heure)) return;
+          var auj = window.heureBelge(), choisi = jour.value, d;
+          if (iso(auj) !== ecritLe) { ecrireJours(auj, window.departTouche ? choisi : ""); jour.value = choisi; }
+          if (window.departTouche) return;
+          d = new Date(jour.value + "T" + heure.value);
+          if (isNaN(d.getTime()) || d - auj < 125 * 60000) { window.proposerDepart(d > auj); if (window.libelleHeure) window.libelleHeure(); }
+        };
+        if (window.setInterval) window.setInterval(function () { window.tenirDepart(true); if (window.suivreNote) window.suivreNote(); }, 30000);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) window.tenirDepart(); });
+        window.proposerDepart();
+        
+        [jour, heure].forEach(function (c) {
+          ["change", "mousedown", "click", "keydown"].forEach(function (ev) {
+            c.addEventListener(ev, function (e) { if (e.key === "Tab" || e.key === "Shift") return; window.departTouche = true; if (c === jour) window.jourTouche = true; });
+          });
+        });
+        
+        window.jourDouteux = function () {
+          var n = window.heureBelge();
+          return !window.jourTouche && jour.value === propose && propose > iso(n) && new Date(iso(n) + "T" + heure.value) > n;
+        };
+
         window.atterrit = function () {
           var m = document.querySelector('.mode[aria-selected="true"]'), a = par("a").value;
           return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
-            && !/[oô]tel\b|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
+            && !/[a-z][^\d]*\b\d{1,3}\b/i.test(a.split(" — ")[1] || "")   
+            && !/[oô]tel\b|\bnh\b|business|marriott|courtyard|mercure|best western|b&b|parking|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
         };
         window.etiqueterHeure = function () {
           var l = document.querySelector('label[for="h"] .lib'), vol = window.atterrit();
@@ -1090,7 +1137,6 @@ footer .logo{color:var(--ink)}
           par("err-h").textContent = vol ? "Kies het landingsuur." : "Kies het ophaaluur.";
         };
 
-        
         var modeCourse = function (horaire) {
           document.querySelectorAll(".mode").forEach(function (o) { o.setAttribute("aria-selected", (o.dataset.mode === "heure") === horaire ? "true" : "false"); });
           var f = par("fld-dest"), c = f.querySelector("input"), px = par("note-prix"), retour = par("note-retour");
@@ -1112,6 +1158,8 @@ footer .logo{color:var(--ink)}
             croix = c.parentNode && c.parentNode.querySelector(".effacer"); if (croix) croix.hidden = !c.value;
             modeCourse(horaire);
             if (li) { li.hidden = true; li.innerHTML = ""; }
+            
+            if (par("aide-b")) par("aide-b").hidden = true;
             c.setAttribute("aria-expanded", "false");
             
             if (par("resa")) par("resa").hidden = true;
@@ -1122,7 +1170,6 @@ footer .logo{color:var(--ink)}
           });
         });
 
-        
         window.EPINGLES = [
         { nom:"Luchthaven Zaventem", det:"Zaventem · BRU", lat:50.9010, lon:4.4844,
           mots:"zaventem brussels airport bru aeroport bruxelles national avion vol" },
@@ -1590,18 +1637,17 @@ window.TARIFS = {
   email: 'contact@transfer.brussels'
 };
 
-
-
 (function () {
   var ROUTEUR = "https://router.project-osrm.org/route/v1/driving/";  
   var form = document.getElementById("req");
   var sortie = document.getElementById("out");
   if (!form || !sortie || !window.TARIFS) return;
+  
+  sortie.setAttribute("role", "status");
   var G = window.TARIFS.grille || {};
 
   var T = window.TARIFS.trafic || {};
 
-  
   function surcoutTemps(dateStr, heureStr) {
     if (!T.parCreneau || !dateStr || !heureStr) return (G.margeTraficPct || 0);
     var d = new Date(dateStr + "T" + heureStr);
@@ -1613,7 +1659,6 @@ window.TARIFS = {
     return (typeof c === "number") ? c : (G.margeTraficPct || 0);
   }
 
-  
   function coutDistance(km) {
     var t = G.prixParKmTranches;
     if (!t || !t.length) return km * (G.prixParKm || 0);
@@ -1626,7 +1671,6 @@ window.TARIFS = {
     return total;
   }
 
-  
   function plafondPour(A, B, km) {
     var L = (window.TARIFS || {}).plafonds || [];
     function dist(lat1, lon1, lat2, lon2) {
@@ -1660,7 +1704,6 @@ window.TARIFS = {
     return { total: arrondi(t), minutes: m, plancher: plancher };
   }
 
-  
   function devis(montant, detail, recap, prefixe) {
     sortie.innerHTML = "";
     var box = document.createElement("div");
@@ -1686,11 +1729,10 @@ window.TARIFS = {
     resa.hidden = false;
     resa.dataset.recap = recap;
     resa.dataset.montant = montant;
-    window.evt("ViewContent", { content_name: "devis", value: montant, currency: "EUR" });
+    window.evt("ViewContent", { content_name: "devis", value: montant || 0, currency: "EUR" });
     window.convDevis(montant); window.refSuivi && window.refSuivi("devis", montant);
   }
 
-  
   function contactAction(msg, libelle, texteWa) {
     sortie.innerHTML = "";
     var p = document.createElement("span");
@@ -1706,8 +1748,8 @@ window.TARIFS = {
     sortie.appendChild(a);
   }
 
-  
-  function demandePrete() {
+  var panneauProche = false;
+  function demandePrete(suite) {   
     sortie.innerHTML = "";
     var box = document.createElement("div");
     box.className = "devis";
@@ -1719,14 +1761,14 @@ window.TARIFS = {
     d2.className = "detail";
     
     var mh = document.querySelector('.mode[aria-selected="true"]'), aLHeure = !!mh && mh.dataset.mode === "heure";
-    var proche = departProche();
+    var proche = panneauProche = departProche();
     
-    d2.textContent = proche
-      ? "Vertrekt u binnen de twee uur, bel dan " + "+32 471 98 44 01: dat gaat het snelst."
+    d2.textContent = (proche
+      ? "Vertrekt u binnen de twee uur, bel dan " + "+32 471 98 44 01: dat gaat het snelst." + " Of stuur uw aanvraag via WhatsApp. Het is gereserveerd zodra uw chauffeur bevestigt."
       : (aLHeure ? "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs voor de gevraagde duur, btw inbegrepen."
-      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Voor de gevraagde rit kan die prijs niet stijgen.")
+      : "Verstuur ze via WhatsApp: uw chauffeur antwoordt met de prijs, btw inbegrepen. Voor de gevraagde rit kan die prijs niet stijgen."))
       
-      + " Het is gereserveerd zodra uw chauffeur bevestigt.";
+      + (proche ? "" : " Het is gereserveerd zodra uw chauffeur bevestigt.");
     box.appendChild(d2);
     if (proche) {
       var ap = document.createElement("a");
@@ -1735,6 +1777,7 @@ window.TARIFS = {
       box.appendChild(ap);
     }
     sortie.appendChild(box);
+    if (suite) return;
     
     setTimeout(function () {
       var fin = document.querySelector("#resa .autres") || document.getElementById("r-envoyer");
@@ -1771,6 +1814,8 @@ window.TARIFS = {
   function dateLisible(iso) {
     var d = new Date(iso + "T12:00");
     if (isNaN(d.getTime())) return iso;
+    
+    if (d.getFullYear() !== window.heureBelge().getFullYear()) return d.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     return d.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long" });
   }
 
@@ -1779,16 +1824,22 @@ window.TARIFS = {
     var d = new Date(champDate.value + "T" + champHeure.value);
     return isNaN(d.getTime()) ? null : d;
   }
-  function departProche() { var d = departChoisi(); return !!d && d.getTime() - Date.now() < 120 * 60 * 1000; }
+  function departProche() { var d = departChoisi(); return !!d && d - window.heureBelge() < 120 * 60 * 1000; }
+  function departPasse() { var d = departChoisi(); return !!d && d < window.heureBelge(); }
 
-  
   var atterrit = window.atterrit;
-  window.libelleHeure = function () { window.etiqueterHeure(); noteBouton(); };
-
+  window.libelleHeure = function () { window.etiqueterHeure(); perime(); noteBouton(); };
   
+  function perime() {
+    if (window.MODE_CONTACT || !window.remettreNote) return;
+    var go = document.querySelector('#req [type=submit]'); if (go) go.disabled = false;   
+    essai++; document.getElementById("resa").hidden = true; window.remettreNote();
+  }
+
   var DOIGT = window.DOIGT, parSms = false, etatNote = "";
   function noteBouton(force) {
-    if (!window.MODE_CONTACT || (!force && !document.getElementById("resa").hidden)) return;
+    if (!window.MODE_CONTACT) return;
+    if (!force && !document.getElementById("resa").hidden) { if (departProche() !== panneauProche) demandePrete(true); return; }
     var m = document.querySelector('.mode[aria-selected="true"]'), heure = !!m && m.dataset.mode === "heure", proche = departProche(), vol = atterrit(), etat = [heure, proche, vol].join();
     if (!force && etat === etatNote) return;
     etatNote = etat;
@@ -1800,32 +1851,86 @@ window.TARIFS = {
     });
   }
   ["input", "change"].forEach(function (ev) { document.getElementById("a").addEventListener(ev, window.libelleHeure); });
+  window.suivreNote = function () { noteBouton(); };   
   window.libelleHeure();   
   document.addEventListener("visibilitychange", function () { noteBouton(); });   
 
+  function modeHeures() { var m = document.querySelector('.mode[aria-selected="true"]'); return !!m && m.dataset.mode === "heure"; }
   
-  function quand() { return dateLisible(champDate.value) + (atterrit() ? ", landing om " : " om ") + champHeure.value; }
+  function heureDouteuse() {
+    if (!modeHeures() || heureChoisie === "heure") return false;
+    var t = document.getElementById("b").value.trim().toLowerCase(), l = lireDuree();
+    return !l.heures && !l.debut && /\d\D+\d|minuit|midnight|middernacht|midi|noon|middag|matin|soir|morning|evening|ochtend|avond/.test(t)
+      && !/^[1-6](?:[.,]\d)? ?(?:[-\u2013\u2014]|\u00e0|a|to|tot) ?\d\d?(?:[.,]\d)? ?(?:h|hrs?|heures?|hours?|u|uren|uur)$/.test(t);
+  }
+  function ecritIci(id) { var c = document.getElementById(id); return !!c.value.trim() && !(c.avance && c.value === c.avance[0]); }   
+  function quand(entier) {
+    var d = departChoisi();
+    if (!d || (!entier && !window.departTouche) || window.heureBelge() - d > (atterrit() ? 180 : 60) * 60000) return "datum en uur nog te bepalen";
+    if (window.jourDouteux()) return "datum nog te bepalen, " + champHeure.value;
+    if (heureDouteuse()) return dateLisible(champDate.value) + ", uur nog te bepalen";
+    return dateLisible(champDate.value) + (atterrit() ? ", landing om " : " om ") + champHeure.value;
+  }
   function recapTrajet() {
     var a = document.getElementById("a").value.trim(), b = document.getElementById("b").value.trim();
-    return a && b ? a + " → " + b + " · " + quand() : "";
+    return (a && b) || (relire && (a || b)) || ecritIci("a") || ecritIci("b") ? (a || "(nog te bepalen)") + " → " + (b || "(nog te bepalen)") + " · " + quand(!!(a && b)) : "";
   }
-  function heuresVoulues() {
-    var m = document.getElementById("b").value.trim().replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-    return m ? Math.max(parseFloat(m[1]), (window.TARIFS.horaire || {}).minimumHeures || 1) : null;
+  
+  function lireDuree() {
+    var t = document.getElementById("b").value.trim().toLowerCase().replace(/[\u00a0\u202f]/g, " ").replace(/\u00e0/g, "a").replace(/\u2019/g, "'").replace(/(\d),(?=\d)/g, "$1.").replace(/(\d) ?\u00bd/, "$1.5")
+      .replace(/\b([ap])\.? ?m\b\.?/g, "$1m").replace(/jusqu(?:'a|e)\b/, "a").replace(/ (?:midi|noon|middag)$/, " 12pm").replace(/\b(?:midi|noon|middag) /, "12:00 ").replace(/ (?:minuit|midnight|middernacht)$/, " 24:00").replace(/\b(?:minuit|midnight|middernacht) /, "0:00 ")
+      .replace(/ ?(?:\u2192|->|=>) ?/, " - ").replace(/[ .!]+$/, "");
+    var H = "(?:h|hrs?|heures?|hours?|u|uren|uur)", J = "(\\d\\d?)(?: ?([hu:.])(?: ?([0-5]\\d)|(?![a-z])))?( ?(?:heures?|uur))? ?(am|pm)?", n = 0, debut = "", dite = 0, maxi = window.MODE_CONTACT ? 12 : 24, m;
+    var dit = function (motif) { m = t.match(new RegExp("^" + motif + "$")); return m; };
+    
+    if (dit("(\\d\\d?(?:\\.5)?) ?" + H + ",? ((?:de|from|van|entre|between|tussen) .+)")) { dite = +m[1]; t = m[2]; }
+    else if (dit("(.+?) ?\\((\\d\\d?(?:\\.5)?) ?" + H + "\\)")) { dite = +m[2]; t = m[1]; }
+    if (dit("(\\d\\d?(?:\\.(?:5|0|25|75|50|00))?) ?" + H + "?")) n = +m[1];
+    else if (dit("(\\d\\d?) ?" + H + " ?(?:(?:et|and|en) )?([0-5]\\d) ?(?:m|mn|mins?|minutes?|minuten)?")) n = +m[1] + m[2] / 60;
+    else if (dit("(\\d\\d?) ?(?:" + H + " )?(?:et demie?|and a half|en een half|en half)(?: " + H + ")?")) n = +m[1] + .5;
+    else if (dit("(\\d\\d\\d?) ?(?:mn|mins?|minutes?|minuten)")) n = m[1] / 60;
+    else if (dit("(?:(de|from|van|entre|between|tussen) )?" + J + " ?([-\\u2013\\u2014/]|a|to|till|until|tot|et|and|en) ?" + J) && m[2] < 25 && m[8] < 25) {
+      
+      var h1 = +m[2], h2 = +m[8], u1 = m[3] || m[5], u2 = m[9] || m[11], deux = u1 && u2 && (h1 > 5 ? h2 - h1 > 2 : h1 === 0 && h2 > 0);
+      var sur = m[12] ? h1 < 13 && h2 < 13 && !(h2 === 12 && m[12] === "am") : m[6] ? h1 < 13 && h2 > 12 : m[7] === "/" ? deux : h1 > 12 || h2 > 12 ? h1 > 12 || u1 || m[1] || !m[11] : deux;
+      var enHeures = function (h, min, ap) { return (ap ? h % 12 + (ap === "pm" ? 12 : 0) : +h) + (min || 0) / 60; };
+      var de = enHeures(m[2], m[4], m[6] || m[12]), fin = enHeures(m[8], m[10], m[12]), ecart = function (x) { return (fin - x + 48) % 24; };
+      
+      if (m[12] && !m[6] && ecart(de + 12) < ecart(de)) de = (de + 12) % 24;
+      n = sur ? ecart(de) : 0; maxi = 24;
+      if (n) debut = String(Math.floor(de) % 24).padStart(2, "0") + ":" + String(Math.floor(de % 1 * 4 + 1e-9) * 15).padStart(2, "0");
+    }
+    if (dite && Math.abs(dite - n) > .01) n = 0;
+    return { heures: n > 0 && n <= maxi ? n : null, debut: debut };
+  }
+  function dureeDite() {
+    var ecrit = document.getElementById("b").value.trim(), n = lireDuree().heures, mini = (window.TARIFS.horaire || {}).minimumHeures || 1;
+    return (n && /^[\d.,]+$/.test(ecrit) ? ecrit + " uur" : ecrit) + (n && n < mini ? " (min. " + mini + " uur)" : "");
   }
   function recapHeures() {
-    var a = document.getElementById("a").value.trim(), n = heuresVoulues();
-    return a && n ? "Chauffeur ter beschikking · " + a + " · " + n + " uur · " + quand() : "";
+    var a = document.getElementById("a").value.trim(), duree = dureeDite();
+    return (a && duree) || (relire && a) || ecritIci("a") || duree ? "Chauffeur ter beschikking · " + (a || "(nog te bepalen)") + " · duur: " + (duree || "(nog te bepalen)") + " · " + quand(!!(a && duree)) : "";
   }
+
+  var heureChoisie = window.departTouche ? (modeHeures() ? "heure" : "trajet") : "", avantPlage = null;
+  champHeure.addEventListener("change", function () { heureChoisie = modeHeures() ? "heure" : "trajet"; });
+  function caler() {
+    var debut = modeHeures() ? lireDuree().debut : "";
+    if (avantPlage && (avantPlage.mis !== champHeure.value || heureChoisie === "heure")) avantPlage = null;
+    if (debut && heureChoisie !== "heure") {
+      if (!avantPlage) avantPlage = { heure: champHeure.value, touche: window.departTouche };
+      champHeure.value = avantPlage.mis = debut; window.departTouche = true; noteBouton();
+    } else if (avantPlage) {
+      champHeure.value = avantPlage.heure; window.departTouche = avantPlage.touche; avantPlage = null; window.tenirDepart(); noteBouton();
+    }
+  }
+  document.getElementById("b").addEventListener("change", caler);
+  document.querySelectorAll(".mode").forEach(function (b) { b.addEventListener("click", caler); });
   var relire = null;
   window.recapDemande = function () { return window.MODE_CONTACT && relire ? relire() : ""; };
   
-  window.recapEcran = function () {
-    var m = document.querySelector('.mode[aria-selected="true"]');
-    return m && m.dataset.mode === "heure" ? recapHeures() : recapTrajet();
-  };
+  window.recapEcran = function () { return modeHeures() ? recapHeures() : recapTrajet(); };
 
-  
   var essai = 0;
   function ouvrirDemande() {
     demandePrete();
@@ -1839,7 +1944,6 @@ window.TARIFS = {
     window.convDevis(total); window.refSuivi && window.refSuivi("devis", total);
   }
 
-  
   var derniere = "", ouvertA = 0;
   function ouvrirWhatsApp() {
     var cle = window.recapDemande ? window.recapDemande() : "";
@@ -1848,7 +1952,6 @@ window.TARIFS = {
     if (window.MODE_CONTACT && !departProche() && DOIGT) document.getElementById(parSms ? "r-sms" : "r-envoyer").click();
   }
 
-  
   var route = null;
   window.preparerTrajet = function () {
     var ca = document.getElementById("a-coord").value, cb = document.getElementById("b-coord").value;
@@ -1867,7 +1970,6 @@ window.TARIFS = {
     return r;
   };
 
-  
   function calculer(r) {
     var km = r.km, min = r.min;
     if (!km) {
@@ -1880,7 +1982,14 @@ window.TARIFS = {
     return { total: res.total, minutes: res.minutes, km: km, pct: pct, estime: !r.km };
   }
 
-  
+  window.montantEcran = function () {
+    var m = document.querySelector('.mode[aria-selected="true"]'), H = window.TARIFS.horaire || {}, ca = document.getElementById("a-coord").value, cb = document.getElementById("b-coord").value, n;
+    if (!window.MODE_CONTACT) return parseFloat(document.getElementById("resa").dataset.montant) || 0;
+    if (m && m.dataset.mode === "heure") { n = lireDuree().heures; return n && H.prixHeure ? Math.ceil(Math.max(n, H.minimumHeures || 1) * H.prixHeure) : 0; }
+    if (!ca || !cb || G.priseEnCharge == null) return 0;
+    return calculer(route && route.cle === ca + "|" + cb ? route : { A: ca.split(","), B: cb.split(",") }).total;
+  };
+
   var noteDepart = sortie.innerHTML, CHAMPS = ["a", "b", "d", "h"];
   window.remettreNote = function () { if (window.MODE_CONTACT) noteBouton(true); else sortie.innerHTML = noteDepart; };
   function sansErreur(id) {
@@ -1903,9 +2012,15 @@ window.TARIFS = {
     return liste.length > 0;
   }
   window.sansErreurs = function () { CHAMPS.forEach(sansErreur); };
+  
+  function demanderJour() {
+    if (!window.jourDouteux()) return false;
+    erreur("d", "Vanavond of morgen? Kies de datum.");
+    return window.jourTouche = window.departTouche = true;
+  }
   CHAMPS.forEach(function (id) {
     ["input", "change"].forEach(function (ev) {
-      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); noteBouton(); });
+      document.getElementById(id).addEventListener(ev, function () { sansErreur(id); if (id === "h") sansErreur("d"); perime(); noteBouton(); });
     });
   });
 
@@ -1916,31 +2031,25 @@ window.TARIFS = {
     document.getElementById("resa").hidden = true;
     window.sansErreurs();
 
-    
     var modeHeure = document.querySelector('.mode[aria-selected="true"]');
     if (modeHeure && modeHeure.dataset.mode === "heure") {
       var H = window.TARIFS.horaire || {};
       if (H.actif && H.prixHeure != null) {
-        var lieuH = document.getElementById("a").value.trim();
-        var brut = document.getElementById("b").value.trim().replace(",", ".");
-        var m = brut.match(/(\d+(?:\.\d+)?)/);
-        if (vides(CHAMPS.filter(function (id) { return id === "b" ? !m : !document.getElementById(id).value.trim(); }))) return;
-        var heures = parseFloat(m[1]);
-        var mini = H.minimumHeures || 1;
-        var facturees = Math.max(heures, mini);
-        var totalH = Math.ceil(facturees * H.prixHeure);
-        var dep = departChoisi();
-        if (dep && dep.getTime() < Date.now()) {
+        caler();
+        var heures = lireDuree().heures, mini = H.minimumHeures || 1, facturees = Math.max(heures, mini);
+        
+        if (vides(CHAMPS.filter(function (id) { return !document.getElementById(id).value.trim() || (id === "b" && !heures && !window.MODE_CONTACT); }))) return;
+        if (departPasse()) {
           erreur("d", "Deze datum is al voorbij. Kies het moment van uw vertrek.");
           return;
         }
+        if (demanderJour()) return;
         var noteH = facturees > heures
           ? "Minimum " + mini + " uur ter beschikking."
-          : facturees + (facturees > 1 ? " uur" : " uur") + " om " + String(H.prixHeure).replace(".", ",") + " € per uur.";
+          : facturees.toLocaleString(document.documentElement.lang) + (facturees > 1 ? " uur" : " uur") + " om " + String(H.prixHeure).replace(".", ",") + " € per uur.";
+        window.departTouche = true;
         relire = recapHeures; essai++;
-        devis(totalH, noteH + " Prijs van uw rit, btw inbegrepen. Hij kan niet stijgen.",
-              "Chauffeur ter beschikking · " + lieuH + " · " + facturees + " uur · "
-              + dateLisible(champDate.value) + " om " + champHeure.value);
+        devis(heures ? Math.ceil(facturees * H.prixHeure) : "", noteH + " Prijs van uw rit, btw inbegrepen. Hij kan niet stijgen.", recapHeures());
         ouvrirWhatsApp();
         return;
       }
@@ -1962,14 +2071,15 @@ window.TARIFS = {
 
     if (vides(CHAMPS.filter(function (id) { return !document.getElementById(id).value.trim(); }))) return;
     
-    var depart = departChoisi();
-    if (depart && depart.getTime() < Date.now()) {
+    if (departPasse()) {
       
       erreur("d", atterrit() ? "Dit uur is al voorbij. Al geland? Bel +32 471 98 44 01: dat gaat het snelst."
                              : "Deze datum is al voorbij. Kies het moment van uw vertrek.");
       return;
     }
+    if (demanderJour()) return;
     
+    window.departTouche = true;
 
     if (!ca || !cb) {
       
@@ -2008,11 +2118,11 @@ window.TARIFS = {
       return;
     }
 
-    
     var go = document.querySelector('#req [type=submit]');
     if (go) go.disabled = true;
     sortie.innerHTML = '<span class="spin" aria-hidden="true"></span>Bezig met berekenen…';
     r.fin.then(function () {
+      if (rang !== essai) return;
       var c = calculer(r);
       sortie.innerHTML = "";
       var box = document.createElement("div");
@@ -2042,12 +2152,11 @@ window.TARIFS = {
       }
       sortie.appendChild(box);
 
-      
       var resa = document.getElementById("resa");
       resa.hidden = false;
       resa.dataset.recap = document.getElementById("a").value + " → " + document.getElementById("b").value
         + " · " + dateLisible(champDate.value) + " om " + champHeure.value
-        + (c.estime ? " · environ " + c.total + " € (estimation)" : " · " + c.total + " € btw inbegrepen");
+        + (c.estime ? " · ongeveer " + c.total + " € (schatting)" : " · " + c.total + " € btw inbegrepen");
       compterDevis(c.total, c.estime ? "devis-estime" : "devis", rang);
     }).finally(function () { if (go) go.disabled = false; });
   });
@@ -2062,11 +2171,9 @@ document.getElementById("y").textContent = new Date().getFullYear();
   var fin = window.matchMedia("(min-width:1024px)").matches &&
             !window.matchMedia("(prefers-reduced-motion:reduce)").matches;
   if (!window.IntersectionObserver) return;
-  
-  
+
   var CIBLES = ".reveal, .first, .cards, .pinhead, .pinzone, " + (fin ? ".stagger" : ".stagger > *");
 
-  
   setTimeout(function () {
     if (fin) document.querySelectorAll(".anim-hero-title,.anim-hero-tabs,.anim-hero-widget")
       .forEach(function (el) {
@@ -2082,7 +2189,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     });
   }, 2500);
 
-  
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (fin) e.target.classList.toggle("in", e.isIntersecting);
@@ -2093,7 +2199,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   document.documentElement.classList.add("mvt-pret");
   if (!fin) return;
 
-  
   ["/*t*/.anim-hero-tabs", ".anim-hero-widget"].forEach(function (sel) {
     var el = document.querySelector(sel.replace("/*t*/", ""));
     if (!el) return;
@@ -2102,7 +2207,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     setTimeout(liberer, 2000);           
   });
 
-  
   var tabs = document.querySelector(".modes"),
       widget = document.querySelector(".booking"),
       hero = document.querySelector(".hero");
@@ -2110,9 +2214,9 @@ document.getElementById("y").textContent = new Date().getFullYear();
   var tic = false;
   var maj = function () {
     tic = false;
-    var p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (window.innerHeight * 0.55)));
     
-    
+    var resa = document.getElementById("resa"), p = resa && !resa.hidden ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (window.innerHeight * 0.55)));
+
     var t = p <= 0 ? "" : "translateY(" + (-200 * p) + "px)";
     var o = p <= 0 ? "" : String(Math.max(0, 1 - p * 2.2));
     tabs.style.transform = t;   tabs.style.opacity = o;
@@ -2122,7 +2226,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     if (!tic) { tic = true; requestAnimationFrame(maj); }
   }, { passive: true });
 })();
-
 
 (function () {
   var bar = document.querySelector(".bar");
@@ -2145,7 +2248,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   window.addEventListener("scroll", maj, { passive: true });
   maj();
 })();
-
 
 (function () {
   var fin = window.matchMedia("(min-width:1024px)").matches &&
@@ -2201,7 +2303,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   onScroll();
 })();
 
-
 (function () {
   var fin = window.matchMedia("(min-width:1024px)").matches &&
             !window.matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -2232,7 +2333,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   onS();
 })();
 
-
 (function () {
   var fin = window.matchMedia("(min-width:1024px)").matches &&
             !window.matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -2253,7 +2353,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   window.addEventListener("scroll", onS, { passive: true });
   onS();
 })();
-
 
 (function () {
   var fin = window.matchMedia("(min-width:1024px)").matches &&
@@ -2291,7 +2390,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   onS();
 })();
 
-
 (function () {
   var fin = window.matchMedia("(min-width:1024px)").matches &&
             !window.matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -2322,7 +2420,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   onS();
 })();
 
-
 (function () {
   if (!window.matchMedia("(max-width:1023.98px)").matches) return;
   var form = document.getElementById("req"), bar = document.querySelector(".bar");
@@ -2335,7 +2432,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     });
   });
 })();
-
 
 (function () {
   var b = document.getElementById("r-envoyer");
@@ -2361,7 +2457,9 @@ document.getElementById("y").textContent = new Date().getFullYear();
     var nom = document.getElementById("r-nom").value.trim();
     var tel = document.getElementById("r-tel").value.trim();
     var vol = document.getElementById("r-vol").value.trim();
-    var recap = ecrit || (window.recapDemande && window.recapDemande()) || document.getElementById("resa").dataset.recap || "";
+    var recap = ecrit || (window.recapDemande && window.recapDemande()) || (window.MODE_CONTACT ? "" : document.getElementById("resa").dataset.recap) || "";
+    
+    if (!recap && window.MODE_CONTACT) return window.refTexte("Goedendag, ik wil graag een rit reserveren.");
     
     var txt = (window.MODE_CONTACT ? "Goedendag, ik zou graag de prijs voor deze rit weten:" : "Goedendag, ik wil graag reserveren:") + "\n" + recap
             + (nom ? "\nNaam: " + nom : "") + (tel ? "\nTel.: " + tel : "")
@@ -2371,28 +2469,31 @@ document.getElementById("y").textContent = new Date().getFullYear();
   }
   
   window.messageEcrit = function () {
-    var p = document.getElementById("resa"), r = (window.recapEcran && window.recapEcran()) || (!p.hidden && p.dataset.recap) || "";
+    var p = document.getElementById("resa"), r = (window.recapEcran && window.recapEcran()) || (!window.MODE_CONTACT && !p.hidden && p.dataset.recap) || "";
     return r ? messageDemande(r) : "";
   };
   
   b.addEventListener("click", function (e) {
     b.href = "https://wa.me/32471984401?text=" + encodeURIComponent(messageDemande());
-    var montant = parseFloat(document.getElementById("resa").dataset.montant) || 0;
+    var montant = window.montantEcran();
     window.evt("Lead", { content_name: "reservation", value: montant, currency: "EUR" });
     
     window.convWa(montant); window.refSuivi && window.refSuivi(e.isTrusted === false ? "whatsapp-direct" : "whatsapp", montant);
   });
   
+  ["r-nom", "r-tel", "r-vol"].forEach(function (id) {
+    document.getElementById(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+  });
+  
   var s = document.getElementById("r-sms");
   if (s) s.addEventListener("click", function () {
     s.href = "sms:+32471984401?&body=" + encodeURIComponent(messageDemande());
-    var montant = parseFloat(document.getElementById("resa").dataset.montant) || 0;
+    var montant = window.montantEcran();
     window.evt("Lead", { content_name: "reservation_sms", value: montant, currency: "EUR" });
     if (montant > 0) window.convWa(montant); else window.convWa();
     window.refSuivi && window.refSuivi("sms", montant);
   });
 })();
-
 
 (function () {
   var G = (window.TARIFS || {}).grille;
@@ -2416,7 +2517,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     }
   }
 
-  
   var EX = [
     { nom: "Brussels Airport (Zaventem)", km: 15.0, min: 22 },
     { nom: "Zuidstation",                km: 2.2,  min: 8  },
@@ -2461,7 +2561,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     + "Maximumbedragen, incl. btw, vanuit het centrum van Brussel. De chauffeur geeft u het exacte bedrag van uw rit vóór u reserveert.";
 })();
 
-
 (function () {
   var section = document.getElementById("prestations");
   var first = section && section.querySelector(".first");
@@ -2482,7 +2581,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
   window.addEventListener("scroll", maj, { passive: true });
   maj();
 })();
-
 
 (function () {
   var EPINGLES = window.EPINGLES;   
@@ -2517,13 +2615,11 @@ document.getElementById("y").textContent = new Date().getFullYear();
     catch (e) { return (t || "").toLowerCase(); }
   }
 
-  
   function mots(q) {
     var t = nu(q).split(/[^a-z0-9]+/).filter(Boolean);
     return t.filter(function (m, i) { return m.length > 1 || i === t.length - 1; });
   }
 
-  
   var OUTILS = { de:1, du:1, la:1, le:1, les:1, des:1, et:1, aux:1, "a":1 };
   function epinglesPour(q) {
     var ms = mots(q).filter(function (m) { return !OUTILS[m]; });
@@ -2536,7 +2632,6 @@ document.getElementById("y").textContent = new Date().getFullYear();
     });
   }
 
-  
   var ZONE = "4.10,50.40,5.10,50.95";
   var VOIE = /^(rue|r\.|av|av\.|avenue|chauss[ée]e|ch[ée]e|place|pl\.|boulevard|bd|bld|dr[èe]ve|clos|all[ée]e|chemin|square|sentier|cours|quai|impasse|voie|route|rte|venelle|ruelle|straat|laan|steenweg|plein|dreef)\b/i;
   function photon(q, extra) {
@@ -2559,11 +2654,11 @@ document.getElementById("y").textContent = new Date().getFullYear();
       if (p.countrycode && !PAYS[p.countrycode]) return;
       var nom = p.name || [p.street, p.housenumber].filter(Boolean).join(" ");
       if (!nom) return;
-      var det = [(p.street && p.name) ? p.street : null, p.city || p.county, p.state, p.country]
-                .filter(Boolean).join(", ");
-      var cle = nu(nom) + "|" + nu(p.city || "");
-      if (vus[cle]) return;
-      vus[cle] = 1;
+      
+      var rueDe = p.street && p.name ? p.street + (p.housenumber && !(" " + p.street + " ").includes(" " + p.housenumber + " ") ? " " + p.housenumber : "") : "", villeDe = p.city || p.county || "";
+      var cle = nu(nom) + "|" + nu(p.city || ""), freres = vus[cle] || (vus[cle] = []);
+      
+      if (freres.some(function (o) { var dx = (o.lon - c[0]) * 70, dy = (o.lat - c[1]) * 111; return dx * dx + dy * dy < 2.25; })) return;
       
       var sc = SCORE[p.osm_value] || (p.housenumber ? 52 : 8);
       
@@ -2584,8 +2679,16 @@ document.getElementById("y").textContent = new Date().getFullYear();
         ms.forEach(function (m) { if (nn.indexOf(m) >= 0) trouves++; });
         sc += 30 * (trouves / ms.length);
       }
-      out.push({ nom:nom, det:det, lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || "") });
+      var it = { nom:nom, cp:p.postcode || "", lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || "") };
+      it.nommer = function (cp) {
+        var v = cp && p.postcode && villeDe ? p.postcode + " " + villeDe : villeDe;
+        it.det = [rueDe, v, p.state, p.country].filter(Boolean).join(", ");
+        
+        it.ecrit = [rueDe, v || (rueDe ? p.state : "")].filter(Boolean).join(", ");
+      };
+      freres.push(it); it.freres = freres; out.push(it);
     });
+    out.forEach(function (it) { it.nommer(it.freres.length > 1); });
     out.sort(function (a, b) { return b.sc - a.sc; });
     return out;
   }
@@ -2599,17 +2702,31 @@ document.getElementById("y").textContent = new Date().getFullYear();
     }));
   }
 
+  function suiteDeRue(choisi, texte) {
+    var v = nu(texte).trim();
+    if (!choisi || v.indexOf(choisi.rue) !== 0) return null;
+    var reste = v.slice(choisi.rue.length);
+    var dite = !!choisi.ville && reste.indexOf(choisi.ville) >= 0, cp;
+    if (dite) reste = reste.replace(choisi.ville, " ");
+    
+    reste = reste.replace(/\b(?:belgique|belgium|belgie)\b/, " ").replace(/\bb ?- ?(?=\d{4}\b)/, " ").replace(/\bn(?:o\b|[\u00b0\u00ba])\.? ?(?=\d)/, " ")
+      .replace(/\b\d\d? ?(?:er|e|eme|ste|de|st|nd|rd|th)? ?(?:etage|floor|verdieping)\b/, " ").replace(/(\d) ?(?:bis|ter|quater)\b/, "$1");
+    
+    cp = dite ? null : reste.match(/(?:\d\D+|,\s*)([1-9]\d{3,4})[\s,]*$/);
+    if (cp && cp[1] !== choisi.cp) return null;
+    return /^[\s,]*(?:\d{1,4} ?[a-z]?)?(?:[\s,/-]+(?:b(?:te|us|oite|ox)?\.? ?)?\d{1,5} ?[a-z]?){0,2}[\s,]*$/.test(reste) ? reste : null;
+  }
+
   function brancher(input) {
     var liste = document.getElementById("ac-" + input.id);
     var champCoord = document.getElementById(input.id + "-coord");
     if (!liste || !champCoord) return;
     var items = [], curseur = -1, minuteur = null, requete = 0;
 
-    
     function fermer() {
       clearTimeout(minuteur); requete++;
       liste.hidden = true; liste.innerHTML = ""; items = []; curseur = -1;
-      input.setAttribute("aria-expanded", "false");
+      input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
     }
     
     function placer() {
@@ -2633,19 +2750,20 @@ document.getElementById("y").textContent = new Date().getFullYear();
       [].forEach.call(liste.children, function (li, k) {
         li.setAttribute("aria-selected", k === i ? "true" : "false");
       });
-      if (i >= 0 && liste.children[i]) liste.children[i].scrollIntoView({ block: "nearest" });
+      if (i >= 0 && liste.children[i]) { liste.children[i].scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", liste.children[i].id); }
+      else input.removeAttribute("aria-activedescendant");
     }
-    var aide = document.getElementById("aide-" + input.id);
+    var aide = document.getElementById("aide-" + input.id), choisi = null;
     function choisir(i) {
       var it = items[i];
       if (!it) return;
       champCoord.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
       if (window.preparerTrajet) window.preparerTrajet();
-      var rue = /^highway\//.test(it.type || "") && !/\d/.test(it.nom);
+      var rue = /^highway\//.test(it.type || "") && !/\d/.test(it.nom), ville = (it.det || "").split(",")[0];
+      choisi = rue ? { rue: nu(it.nom), ville: nu(ville), cp: it.cp, coord: champCoord.value } : null;
       if (rue) {
         
-        input.value = it.nom + (it.det ? ", " + it.det.split(",")[0] : "");
-        input.dataset.sansNumero = "1";
+        input.value = it.nom + (ville ? ", " + ville : "");
         if (aide) aide.hidden = false;
         if (window.libelleHeure) window.libelleHeure();
         fermer();
@@ -2653,24 +2771,23 @@ document.getElementById("y").textContent = new Date().getFullYear();
         input.focus();
         return;
       }
-      input.value = it.nom + (it.det ? " — " + it.det.split(",")[0] : "");
-      input.dataset.sansNumero = "";
+      input.value = it.nom + (it.ecrit || ville ? " — " + (it.ecrit || ville) : "");
       if (aide) aide.hidden = true;
       if (window.libelleHeure) window.libelleHeure();
       fermer();
     }
-    
-    function aideLibre() {
+
+    function aideLibre(vide) {
       var li0 = document.createElement("li");
       li0.className = "libre";
-      li0.textContent = "Nummer niet gevonden? Kies de straat en voeg daarna het huisnummer toe.";
+      li0.textContent = vide && window.MODE_CONTACT ? "Adres niet gevonden? Schrijf het voluit, het wordt zo doorgestuurd." : "Nummer niet gevonden? Kies de straat en voeg daarna het huisnummer toe.";
       liste.appendChild(li0);
     }
     function afficher(res, avecNumero) {
       if (document.activeElement !== input) { fermer(); return; }   
       liste.innerHTML = "";
       if (!res.length) {
-        aideLibre();
+        aideLibre(true);
         liste.hidden = false;
         input.setAttribute("aria-expanded", "true");
         items = []; curseur = -1;
@@ -2707,20 +2824,20 @@ document.getElementById("y").textContent = new Date().getFullYear();
       placer();
     }
 
-    
     var effacer = input.parentNode.querySelector(".effacer");
     
     champCoord.value = input.avance && input.value === input.avance[0] ? input.avance[1] : "";
     function majCroix() { if (effacer) effacer.hidden = !input.value; }
-    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
+    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; choisi = null; if (aide) aide.hidden = true; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
     majCroix();
 
     input.addEventListener("input", function () {
       
-      if (input.dataset.pasDAdresse === "1") { fermer(); return; }
+      if (input.dataset.pasDAdresse === "1") { majCroix(); fermer(); return; }
       
-      if (!(input.dataset.sansNumero === "1" && /\d/.test(input.value))) champCoord.value = "";
-      if (/\d/.test(input.value)) { input.dataset.sansNumero = ""; if (aide) aide.hidden = true; }
+      var suite = suiteDeRue(choisi, input.value);
+      champCoord.value = suite === null ? "" : choisi.coord;
+      if (aide) aide.hidden = suite === null || /\d/.test(suite);
       majCroix();
       var q = input.value.trim();
       clearTimeout(minuteur);
@@ -2732,7 +2849,10 @@ document.getElementById("y").textContent = new Date().getFullYear();
         var n = ++requete;
         chercher(q).then(function (res) {
           if (n !== requete) return;
-          afficher(fusionner(pins, trier(res.features, q, res.rue)), /\d/.test(q));
+          var trouves = fusionner(pins, trier(res.features, q, res.rue));
+          
+          if (!trouves.length && suiteDeRue(choisi, input.value) !== null) { fermer(); return; }
+          afficher(trouves, /\d/.test(q));
         });
       }, 220);
     });
@@ -2867,8 +2987,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
   appliquer(c0 || "denied");
   if (!c0) { el.hidden = false; fenetre(!/Instagram|FBAN|FBAV/i.test(navigator.userAgent)); }
   else { el.hidden = true; fenetre(false); if (c0 === "granted" && window.refSuivi) window.refSuivi("arrivee"); }
-  
-  
+
   var vise = deplier(location.hash); if (vise) vise.scrollIntoView();
   var o = document.getElementById("ck-ouvrir"); if (o) o.addEventListener("click", function (e) { e.preventDefault(); el.hidden = false; el.querySelector("button").focus(); });
   window.addEventListener("storage", function (e) { if (e.key === K || e.key === null) reappliquer(); });
@@ -2890,14 +3009,15 @@ document.addEventListener("click", function (e) {
         wa.setAttribute("data-general", "");
         var ecrit = window.messageEcrit ? window.messageEcrit() : "";
         if (ecrit) wa.href = m[0].split("?")[0] + "?text=" + encodeURIComponent(ecrit);
-        else if (c) wa.href = m[0].split("?")[0] + "?text=" + encodeURIComponent("Goedendag, ik wil graag een rit reserveren. (ref. " + c + ")");
+        else wa.href = m[0].split("?")[0] + "?text=" + encodeURIComponent("Goedendag, ik wil graag een rit reserveren." + (c ? " (ref. " + c + ")" : ""));
       } else {
         try { wa.href = m[0] + "?text=" + encodeURIComponent(decodeURIComponent(m[1]).replace(/ ?\(r[ée]f\. [TD][0-9A-Z]{5}\)/g, "") + (c ? " (ref. " + c + ")" : "")); } catch (er) { wa.href = m[0]; }
       }
     }
     
     var _r = document.getElementById("resa");
-    var _m = (_r && !_r.hidden && _r.dataset && _r.dataset.montant) ? parseFloat(_r.dataset.montant) : 0;
+    
+    var _m = window.montantEcran && (window.MODE_CONTACT || (_r && !_r.hidden)) ? window.montantEcran() : 0;
     if (_m > 0) window.convWa(_m); else window.convWa();
     window.refSuivi && window.refSuivi("whatsapp", _m);
     window.evt("Contact", { canal: "whatsapp" }); return;
