@@ -2692,9 +2692,14 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var it = { nom:nom, cp:p.postcode || "", lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || "") };
       it.nommer = function (cp) {
         var v = cp && p.postcode && villeDe ? p.postcode + " " + villeDe : villeDe;
+        
+        if (cp && p.district && nu(p.district) !== nu(villeDe) && freres.some(function (o) { return o !== it && o.cp === it.cp; })) v += " (" + p.district + ")";
         it.det = [rueDe, v, p.state, p.country].filter(Boolean).join(", ");
         
-        it.ecrit = [rueDe, v || (rueDe ? p.state : "")].filter(Boolean).join(", ");
+        it.ecrit = [rueDe, v || p.state].filter(Boolean).join(", ");
+        
+        if (p.osm_key === "place" && !p.city && !rueDe) it.ecrit = p.state && (cp || !/^(city|town|municipality)$/.test(p.osm_value)) ? "(" + p.state + ")" : "";
+        else if (!rueDe && nu(villeDe) === nu(nom)) it.ecrit = "";
       };
       freres.push(it); it.freres = freres; out.push(it);
     });
@@ -2781,7 +2786,8 @@ document.getElementById("y").textContent = new Date().getFullYear();
         input.focus();
         return;
       }
-      input.value = it.nom + (it.ecrit || ville ? " — " + (it.ecrit || ville) : "");
+      var suite = it.ecrit === undefined ? ville : it.ecrit;
+      input.value = it.nom + (suite ? (suite.charAt(0) === "(" ? " " : " — ") + suite : "");
       if (aide) aide.hidden = true;
       if (window.libelleHeure) window.libelleHeure();
       fermer();
