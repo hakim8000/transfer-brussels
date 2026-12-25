@@ -49,18 +49,27 @@ window.__AW_ID__ = "AW-18431369420";
 window.chargerGoogle = function () {
   if (/^__/.test(window.__AW_ID__)) return;
   if (window.__googleCharge) {   
-    if (window.__fileVidee && window.gtag) { window.__fileVidee = false;
+    if (window.__fileVidee && window.gtag) { window.__fileVidee = false; if (!window.google_tag_manager) window.dataLayer.length = 0;
       window.gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'denied', 'analytics_storage': 'granted' });
       window.gtag('js', new Date()); window.gtag('config', window.__AW_ID__); }
     return;
   }
   window.__googleCharge = true;
-  window.dataLayer = window.dataLayer || [];
+  window.dataLayer = window.google_tag_manager && window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'denied', 'analytics_storage': 'granted' });
   window.gtag('js', new Date()); window.gtag('config', window.__AW_ID__);
-  var _g = document.createElement('script'); _g.async = true;
-  _g.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__AW_ID__; document.head.appendChild(_g);
+
+  (function poser(n) {
+    if (n && !(window.consentPub && window.consentPub())) { window.__googleCharge = window.__fileVidee = false; return; }
+    var _g = document.createElement('script'), repris = false; _g.async = true;
+    _g.onerror = function () {
+      var encore = function () { if (!repris) { repris = true; poser(n + 1); } };
+      window.addEventListener('online', encore, { once: true });
+      if (n < 5) setTimeout(encore, 15000 * Math.pow(2, n));
+    };
+    _g.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__AW_ID__; document.head.appendChild(_g);
+  })(0);
 };
 
 window.__PIXEL_ID__ = "";
@@ -131,17 +140,21 @@ window.refSuivi = (function () {
     var A = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", code = "T", n = h; for (i = 0; i < 5; i++) { code += A[n % 32]; n = Math.floor(n / 32); }
     if (evenement === "arrivee") {   
       if (!r.adresse || r.vu) return code;
-      try { sessionStorage.setItem(CLE, JSON.stringify({ id: id, type: r.type, vu: 1 })); } catch (e) {}
     }
     if (evenement && !/^__/.test(window.__REF_FORM__) && window.__REF_ENTRIES__) {
       var cle = evenement + "|" + (montant || "");
       if (!faits[cle]) {
-        faits[cle] = 1;
         var E = window.__REF_ENTRIES__, d = {};
         d[E.code] = code; d[E.id] = id; d[E.type] = r.type; d[E.page] = location.pathname; d[E.consent] = "granted";
         d[E.evenement] = evenement; d[E.montant] = (montant > 0 ? String(Math.round(montant)) : "");
-        
-        try { navigator.sendBeacon(window.__REF_FORM__, new Blob([new URLSearchParams(d).toString()], { type: "application/x-www-form-urlencoded" })); } catch (e) {}
+
+        var parti = false;
+        try { parti = navigator.onLine !== false && navigator.sendBeacon(window.__REF_FORM__, new Blob([new URLSearchParams(d).toString()], { type: "application/x-www-form-urlencoded" })); } catch (e) {}
+        if (!parti) window.addEventListener("online", function () { window.refSuivi(evenement, montant); }, { once: true });
+        else {
+          faits[cle] = 1;
+          if (evenement === "arrivee") try { sessionStorage.setItem(CLE, JSON.stringify({ id: id, type: r.type, vu: 1 })); } catch (e) {}
+        }
       }
     }
     return code;
@@ -269,6 +282,8 @@ section{padding-block:var(--s-7xl)}
   
   background:linear-gradient(180deg,#fbf8f2 30%,rgba(251,248,242,.72))
 }
+
+.bar.sous::after{background:#0f1319}
 .bar.clair .logo,.bar.clair nav a:not(.btn){color:var(--ink)}
 .bar.clair .btn-ghost{color:var(--ink)}
 .bar.clair .btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
@@ -317,7 +332,7 @@ section{padding-block:var(--s-7xl)}
 
 .hero-content{
   display:flex;flex:1 1;flex-direction:column;align-items:center;justify-content:flex-end;
-  width:100%;padding:0 var(--s-xl) var(--s-2xl)
+  width:100%;padding:88px var(--s-xl) var(--s-2xl)   
 }
 .hero-title{
   text-wrap:balance; 
@@ -621,7 +636,6 @@ footer .logo{color:var(--ink)}
   .bar nav .btn-ghost{display:none}
   
   .bar.clair::after{background:#fbf8f2;box-shadow:inset 0 -1px 0 #eef1f3}
-  .bar.sous::after{background:#0f1319}   
   
   .wa-flot,.wa-flot.visible{display:none}
   .bar nav .btn{min-height:32px;padding:2px 12px}
@@ -1052,6 +1066,7 @@ footer .logo{color:var(--ink)}
         </div>
       </div>
       <p class="bk-note prix-court" id="note-prix"><span>Amsterdam&nbsp;€370&nbsp;to&nbsp;€425, Paris&nbsp;€555&nbsp;to&nbsp;€620 per&nbsp;car, VAT&nbsp;included</span><span hidden>By the hour: €45 per hour, minimum&nbsp;3&nbsp;hours, VAT&nbsp;included</span></p>
+      <p style="color:#fff" class="bk-note" id="r-change" role="status" hidden>Send your request again: this change has not been sent yet.</p>
       <p class="bk-note fete" id="note-fete">New Year’s Eve, 31 December: book early.</p>
       <p class="bk-note" id="out">Your fare is given to you before you book. No payment at this stage.</p>
       <p class="bk-note retour" id="note-retour">Return trip? Add the return date and time to your WhatsApp message.</p>
@@ -1099,7 +1114,7 @@ footer .logo{color:var(--ink)}
           c.setMinutes(Math.ceil((c.getMinutes() + 135) / 15) * 15, 0, 0);
           if (c.getDate() !== auj) c.setHours(8, 0, 0, 0);
           if (memeJour && iso(c) !== jour.value) return;
-          jour.value = propose = iso(c); heure.value = deux(c.getHours()) + ":" + deux(c.getMinutes());
+          proposeLe = iso(window.heureBelge()); jour.value = propose = iso(c); heure.value = deux(c.getHours()) + ":" + deux(c.getMinutes());
         };
         
         window.tenirDepart = function (douce) {
@@ -1107,6 +1122,8 @@ footer .logo{color:var(--ink)}
           var auj = window.heureBelge(), choisi = jour.value, d;
           if (iso(auj) !== ecritLe) { ecrireJours(auj, window.departTouche ? choisi : ""); jour.value = choisi; }
           if (window.departTouche) return;
+          
+          if (proposeLe < iso(auj) && auj.getHours() >= 3) { window.proposerDepart(); if (window.libelleHeure) window.libelleHeure(); return; }
           d = new Date(jour.value + "T" + heure.value);
           if (isNaN(d.getTime()) || d - auj < 125 * 60000) { window.proposerDepart(d > auj); if (window.libelleHeure) window.libelleHeure(); }
         };
@@ -1116,20 +1133,20 @@ footer .logo{color:var(--ink)}
         
         [jour, heure].forEach(function (c) {
           ["change", "mousedown", "click", "keydown"].forEach(function (ev) {
-            c.addEventListener(ev, function (e) { if (e.key === "Tab" || e.key === "Shift") return; window.departTouche = true; if (c === jour) window.jourTouche = true; });
+            c.addEventListener(ev, function (e) { if (e.key === "Tab" || e.key === "Shift") return; window.departTouche = true; if (c === jour) window.jourTouche = true; else window.heureTouche = true; });
           });
         });
-        
-        window.jourDouteux = function () {
+
+        window.jourDouteux = function (proposee) {
           var n = window.heureBelge();
-          return !window.jourTouche && jour.value === propose && propose > iso(n) && new Date(iso(n) + "T" + heure.value) > n;
+          return !window.jourTouche && jour.value === propose && ((!!proposee && !window.departTouche && propose > (proposeLe < iso(n) ? proposeLe : iso(n))) || (propose > iso(n) && new Date(iso(n) + "T" + heure.value) > n));
         };
 
         window.atterrit = function () {
-          var m = document.querySelector('.mode[aria-selected="true"]'), a = par("a").value;
-          return !(m && m.dataset.mode === "heure") && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
-            && !/[a-z][^\d]*\b\d{1,3}\b/i.test(a.split(" — ")[1] || "")   
-            && !/[oô]tel\b|\bnh\b|business|marriott|courtyard|mercure|best western|b&b|parking|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|(rue|avenue|route|boulevard|chauss[eé]e) de l.a[eé]roport/i.test(a);
+          var m = document.querySelector('.mode[aria-selected="true"]'), a = par("a").value, v = par("a").dataset.voie;   
+          return !(m && m.dataset.mode === "heure") && !(v && a.indexOf(v) === 0) && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
+            && !/[a-z][^\d]*\b\d{1,3}\b/i.test(a.split(" — ").slice(1).join(" "))   
+            && !/[oô]tel\b|\bnh\b|business|marriott|courtyard|mercure|best western|b&b|parking|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|\b(rue|r|avenue|ave?|route|rte|boulevard|bl?v?d|chauss[eé]e|ch|pr[eè]s|proche|c[oô]t[eé])\.? (de )?(l.)?a[eé]roport|\b(near|nabij|vlakbij|dichtbij) (the |de )?(airport|luchthaven)/i.test(a);
         };
         window.etiqueterHeure = function () {
           var l = document.querySelector('label[for="h"] .lib'), vol = window.atterrit();
@@ -1246,6 +1263,7 @@ footer .logo{color:var(--ink)}
             
             <div class="fld"><label for="r-vol">Details <span style="opacity:.6">(optional)</span></label><input id="r-vol" placeholder="Flight no., luggage, building…" autocomplete="off"></div>
           </div>
+          <p class="or encore" id="r-encore" role="status" hidden>Send your request again: this change has not been sent yet.</p>
         </details>
       </div>
     </form>
@@ -1840,7 +1858,16 @@ window.TARIFS = {
     return isNaN(d.getTime()) ? null : d;
   }
   function departProche() { var d = departChoisi(); return !!d && d - window.heureBelge() < 120 * 60 * 1000; }
+  
+  function textePasse() {
+    if (atterrit()) return "This time has already passed. Already landed? Call +32 471 98 44 01: it’s the quickest way." + " Otherwise, change the date.";
+    return new Date(champDate.value + "T23:59:59") > window.heureBelge() ? "This time has already passed today. For another day, change the date." : "This date has already passed. Choose your departure time.";
+  }
   function departPasse() { var d = departChoisi(); return !!d && d < window.heureBelge(); }
+  
+  function direPasse() {
+    if (!window.heureTouche && !avantPlage && new Date(champDate.value + "T23:59:59") > window.heureBelge()) erreur("h"); else erreur("d", textePasse());
+  }
 
   var atterrit = window.atterrit;
   window.libelleHeure = function () { window.etiqueterHeure(); perime(); noteBouton(); };
@@ -1876,14 +1903,15 @@ window.TARIFS = {
     if (!modeHeures() || heureChoisie === "heure") return false;
     var t = document.getElementById("b").value.trim().toLowerCase(), l = lireDuree();
     return !l.heures && !l.debut && /\d\D+\d|minuit|midnight|middernacht|midi|noon|middag|matin|soir|morning|evening|ochtend|avond/.test(t)
-      && !/^[1-6](?:[.,]\d)? ?(?:[-\u2013\u2014]|\u00e0|a|to|tot) ?\d\d?(?:[.,]\d)? ?(?:h|hrs?|heures?|hours?|u|uren|uur)$/.test(t);
+      && !/^[1-6](?:[.,]\d)? ?(?:[-\u2013\u2014]|\u00e0|a|to|tot) ?(?:\d|1[0-2])(?:[.,]\d)? ?(?:h|hrs?|heures?|hours?|u|uren|uur)$/.test(t);
   }
   function ecritIci(id) { var c = document.getElementById(id); return !!c.value.trim() && !(c.avance && c.value === c.avance[0]); }   
   function quand(entier) {
     var d = departChoisi();
-    if (!d || (!entier && !window.departTouche) || window.heureBelge() - d > (atterrit() ? 180 : 60) * 60000) return "date and time to be confirmed";
+    if (!d || (!window.departTouche && (!entier || window.jourDouteux(true))) || window.heureBelge() - d > (atterrit() ? 180 : 60) * 60000) return "date and time to be confirmed";
     if (window.jourDouteux()) return "date to be confirmed, " + champHeure.value;
-    if (heureDouteuse()) return dateLisible(champDate.value) + ", time to be confirmed";
+    
+    if (heureDouteuse()) return dateLisible(champDate.value) + ", time to be confirmed" + (heureChoisie || window.heureTouche ? " (" + champHeure.value + " ?)" : "");
     return dateLisible(champDate.value) + (atterrit() ? ", landing at " : " at ") + champHeure.value;
   }
   function recapTrajet() {
@@ -1912,6 +1940,8 @@ window.TARIFS = {
       var de = enHeures(m[2], m[4], m[6] || m[12]), fin = enHeures(m[8], m[10], m[12]), ecart = function (x) { return (fin - x + 48) % 24; };
       
       if (m[12] && !m[6] && ecart(de + 12) < ecart(de)) de = (de + 12) % 24;
+      
+      if (m[7] === "a" && !m[1] && !m[6] && h1 > 0 && h1 < 7 && h2 > 12) sur = false;
       n = sur ? ecart(de) : 0; maxi = 24;
       if (n) debut = String(Math.floor(de) % 24).padStart(2, "0") + ":" + String(Math.floor(de % 1 * 4 + 1e-9) * 15).padStart(2, "0");
     }
@@ -1964,6 +1994,7 @@ window.TARIFS = {
     var cle = window.recapDemande ? window.recapDemande() : "";
     if (cle && cle === derniere && Date.now() - ouvertA < 1500) return;   
     derniere = cle; ouvertA = Date.now();
+    if (window.demandeNeuve) window.demandeNeuve();
     if (window.MODE_CONTACT && !departProche() && DOIGT) document.getElementById(parSms ? "r-sms" : "r-envoyer").click();
   }
 
@@ -2028,10 +2059,13 @@ window.TARIFS = {
   }
   window.sansErreurs = function () { CHAMPS.forEach(sansErreur); };
   
+  var jourDemande = 0;
   function demanderJour() {
-    if (!window.jourDouteux()) return false;
-    erreur("d", "Tonight or tomorrow? Choose the date.");
-    return window.jourTouche = window.departTouche = true;
+    if (!window.jourDouteux(true) || (jourDemande && Date.now() - jourDemande > 1500)) return false;
+    jourDemande = jourDemande || Date.now();
+    
+    if (new Date(champDate.value + "T00:00:00") <= window.heureBelge()) erreur("h"); else erreur("d", "Tonight or tomorrow? Choose the date.");
+    return true;
   }
   CHAMPS.forEach(function (id) {
     ["input", "change"].forEach(function (ev) {
@@ -2055,7 +2089,7 @@ window.TARIFS = {
         
         if (vides(CHAMPS.filter(function (id) { return !document.getElementById(id).value.trim() || (id === "b" && !heures && !window.MODE_CONTACT); }))) return;
         if (departPasse()) {
-          erreur("d", "This date has already passed. Choose your departure time.");
+          direPasse();
           return;
         }
         if (demanderJour()) return;
@@ -2088,8 +2122,7 @@ window.TARIFS = {
     
     if (departPasse()) {
       
-      erreur("d", atterrit() ? "This time has already passed. Already landed? Call +32 471 98 44 01: it’s the quickest way."
-                             : "This date has already passed. Choose your departure time.");
+      direPasse();
       return;
     }
     if (demanderJour()) return;
@@ -2226,17 +2259,22 @@ document.getElementById("y").textContent = new Date().getFullYear();
       widget = document.querySelector(".booking"),
       hero = document.querySelector(".hero");
   if (!tabs || !widget || !hero) return;
-  var tic = false;
+  var tic = false, tenu = false, garde = null, resa = document.getElementById("resa");
   var maj = function () {
     tic = false;
     
-    var resa = document.getElementById("resa"), p = resa && !resa.hidden ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (window.innerHeight * 0.55)));
+    tenu = tenu || (!!resa && !resa.hidden);
+    var p = tenu ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (window.innerHeight * 0.55)));
 
-    var t = p <= 0 ? "" : "translateY(" + (-200 * p) + "px)";
-    var o = p <= 0 ? "" : String(Math.max(0, 1 - p * 2.2));
+    var h = 200 * p;
+    if (garde !== null) h = garde = Math.min(garde, h);
+    var t = h <= 0 ? "" : "translateY(" + -h + "px)";
+    var o = p <= 0 || garde !== null ? "" : String(Math.max(0, 1 - p * 2.2));
     tabs.style.transform = t;   tabs.style.opacity = o;
     widget.style.transform = t; widget.style.opacity = o;
   };
+  [widget, tabs].forEach(function (z) { ["focusin", "click"].forEach(function (ev) { z.addEventListener(ev, function () { if (garde === null) { garde = Infinity; maj(); } }); }); });
+  if (resa) new MutationObserver(maj).observe(resa, { attributes: true, attributeFilter: ["hidden"] });
   window.addEventListener("scroll", function () {
     if (!tic) { tic = true; requestAnimationFrame(maj); }
   }, { passive: true });
@@ -2246,21 +2284,26 @@ document.getElementById("y").textContent = new Date().getFullYear();
   var bar = document.querySelector(".bar");
   var hero = document.querySelector(".hero");
   if (!bar || !hero) return;
-  var raf = null;
+  var raf = null, dessous = [].slice.call(hero.querySelectorAll(".hero-title,.modes,.booking")), resa = document.getElementById("resa");
   var maj = function () {
     if (raf) return;
     raf = requestAnimationFrame(function () {
       raf = null;
       var clair = hero.getBoundingClientRect().bottom <= bar.offsetHeight / 2;
       bar.classList.toggle("clair", clair);
-      
-      bar.classList.toggle("sous", !clair && window.scrollY > 8);
+
+      var tel = window.matchMedia("(max-width:1023.98px)").matches, bas = bar.offsetHeight;
+      bar.classList.toggle("sous", !clair && window.scrollY > 8 && (tel || dessous.some(function (e) {
+        var r = e.getBoundingClientRect(); return e.style.opacity !== "0" && r.top < bas && r.bottom > 0;
+      })));
       var wa = document.querySelector(".wa-flot");
       if (wa) wa.classList.toggle("visible",
-        !window.matchMedia("(max-width:1023.98px)").matches || hero.getBoundingClientRect().bottom <= window.innerHeight - 84);
+        !tel || hero.getBoundingClientRect().bottom <= window.innerHeight - 84);
     });
   };
   window.addEventListener("scroll", maj, { passive: true });
+  hero.addEventListener("focusin", maj); hero.addEventListener("click", maj);
+  if (resa) new MutationObserver(maj).observe(resa, { attributes: true, attributeFilter: ["hidden"] });
   maj();
 })();
 
@@ -2467,8 +2510,13 @@ document.getElementById("y").textContent = new Date().getFullYear();
     }
   };
   window.afficherReference();
+
+  var dejaOuvert = false, encore = document.getElementById("r-encore"), change = document.getElementById("r-change");
   
+  ["r-nom", "r-tel", "r-vol", "a", "b", "d", "h"].forEach(function (id) { ["input", "change"].forEach(function (ev) { document.getElementById(id).addEventListener(ev, function () { (/^r-/.test(id) ? encore : change).hidden = !dejaOuvert; }); }); });   
+  window.demandeNeuve = function () { dejaOuvert = false; encore.hidden = change.hidden = true; };
   function messageDemande(ecrit) {
+    dejaOuvert = true; encore.hidden = change.hidden = true;
     var nom = document.getElementById("r-nom").value.trim();
     var tel = document.getElementById("r-tel").value.trim();
     var vol = document.getElementById("r-vol").value.trim();
@@ -2643,7 +2691,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var foin = nu(e.nom) + " " + nu(e.mots);
       return ms.every(function (m) { return foin.indexOf(m) >= 0; });
     }).map(function (e) {
-      return { nom:e.nom, det:e.det, lat:e.lat, lon:e.lon, epingle:true };
+      return { nom:e.nom, det:e.det, lat:e.lat, lon:e.lon, epingle:true, ecrit:"" };   
     });
   }
 
@@ -2670,7 +2718,8 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var nom = p.name || [p.street, p.housenumber].filter(Boolean).join(" ");
       if (!nom) return;
       
-      var rueDe = p.street && p.name ? p.street + (p.housenumber && !(" " + p.street + " ").includes(" " + p.housenumber + " ") ? " " + p.housenumber : "") : "", villeDe = p.city || p.county || "";
+      var rueDe = p.street && p.name ? p.street + (p.housenumber && !(" " + p.street + " ").includes(" " + p.housenumber + " ") ? " " + p.housenumber : "") : "", localite = p.osm_key === "place" && !p.street && !/^(house|square|plot|farm)$/.test(p.osm_value), villeDe = p.city || (localite ? p.county : p.postcode) || "";
+
       var cle = nu(nom) + "|" + nu(p.city || ""), freres = vus[cle] || (vus[cle] = []);
       
       if (freres.some(function (o) { var dx = (o.lon - c[0]) * 70, dy = (o.lat - c[1]) * 111; return dx * dx + dy * dy < 2.25; })) return;
@@ -2694,16 +2743,16 @@ document.getElementById("y").textContent = new Date().getFullYear();
         ms.forEach(function (m) { if (nn.indexOf(m) >= 0) trouves++; });
         sc += 30 * (trouves / ms.length);
       }
-      var it = { nom:nom, cp:p.postcode || "", lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || "") };
+      var it = { nom:nom, commune:p.city || "", cp:p.postcode || "", lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || ""), maison:p.name ? "" : p.housenumber || "", rue:p.street || "" };
       it.nommer = function (cp) {
-        var v = cp && p.postcode && villeDe ? p.postcode + " " + villeDe : villeDe;
+        var v = cp && p.postcode && villeDe && villeDe !== p.postcode ? p.postcode + " " + villeDe : villeDe;
         
         if (cp && p.district && nu(p.district) !== nu(villeDe) && freres.some(function (o) { return o !== it && o.cp === it.cp; })) v += " (" + p.district + ")";
         it.det = [rueDe, v, p.state, p.country].filter(Boolean).join(", ");
         
         it.ecrit = [rueDe, v || p.state].filter(Boolean).join(", ");
         
-        if (p.osm_key === "place" && !p.city && !rueDe) it.ecrit = p.state && (cp || !/^(city|town|municipality)$/.test(p.osm_value)) ? "(" + p.state + ")" : "";
+        if (localite && !p.city) it.ecrit = p.state && (cp || !/^(city|town|municipality)$/.test(p.osm_value)) ? "(" + p.state + ")" : "";
         else if (!rueDe && nu(villeDe) === nu(nom)) it.ecrit = "";
       };
       freres.push(it); it.freres = freres; out.push(it);
@@ -2726,15 +2775,78 @@ document.getElementById("y").textContent = new Date().getFullYear();
     var v = nu(texte).trim();
     if (!choisi || v.indexOf(choisi.rue) !== 0) return null;
     var reste = v.slice(choisi.rue.length);
+    
+    if (choisi.ajout) reste = reste.replace(choisi.ajout, function () { return choisi.ville ? ", " + choisi.ville : ""; });
     var dite = !!choisi.ville && reste.indexOf(choisi.ville) >= 0, cp;
     if (dite) reste = reste.replace(choisi.ville, " ");
+    if (dite && choisi.ville === choisi.cp) reste = reste.replace(/ [a-z][a-z' -]*$/, " ");   
     
     reste = reste.replace(/\b(?:belgique|belgium|belgie)\b/, " ").replace(/\bb ?- ?(?=\d{4}\b)/, " ").replace(/\bn(?:o\b|[\u00b0\u00ba])\.? ?(?=\d)/, " ")
       .replace(/\b\d\d? ?(?:er|e|eme|ste|de|st|nd|rd|th)? ?(?:etage|floor|verdieping)\b/, " ").replace(/(\d) ?(?:bis|ter|quater)\b/, "$1");
     
     cp = dite ? null : reste.match(/(?:\d\D+|,\s*)([1-9]\d{3,4})[\s,]*$/);
     if (cp && cp[1] !== choisi.cp) return null;
-    return /^[\s,]*(?:\d{1,4} ?[a-z]?)?(?:[\s,/-]+(?:b(?:te|us|oite|ox)?\.? ?)?\d{1,5} ?[a-z]?){0,2}[\s,]*$/.test(reste) ? reste : null;
+    return /^[\s,]*(?:\d{1,4} ?[a-z]?)?(?:[\s,/-]+(?:(?:b(?:te|us|oite|ox|t)?|app(?:artement|art|t)?)?[\s.:]*[a-z]?\d{1,5}(?:[/.]\d+)? ?[a-z]?|(?:bte|bt|boite|box|bus|app(?:artement|art|t)?)[\s.:]*[a-z])){0,2}[\s,]*$/.test(reste) ? (choisi.numero ? "1" : "") + reste : null;
+  }
+
+  var ABREGE = { r:"rue", av:"avenue", ave:"avenue", bd:"boulevard", bld:"boulevard", blvd:"boulevard", ch:"chaussee", chee:"chaussee", pl:"place", sq:"square", st:"saint", ste:"sainte", rte:"route",
+                 brussels:"bruxelles", brussel:"bruxelles", bxl:"bruxelles" };
+  var DETAIL = "acces|access|etage|floor|verdieping|porte|door|deur|gate|entree|entrance|ingang|sortie|exit|uitgang|niveau|level|quai|bloc|block|blok|hall|kot|bte|bt|boite|bus|box|app|appt|apt|appart|appartement|apartment|flat|suite|unit|studio|chambre|room|kamer|bat|batiment|building|gebouw|residence|code|sonnette|rez|bis|ter|quater|urgences?|emergency|spoed|arrivees|arrivals|departs|departures|parking|hoofdingang|hoofdgebouw";
+  var VIDES = /^(?:de|du|la|le|les|des|et|aux|a|d|l|van|der|den|het|the|of|n|no|nr|numero|belgique|belgium|belgie)$/;
+  
+  function morceaux(t) {
+    return (nu(t).replace(/\bn(?:[\u00b0\u00ba]|o\b)\.?\s*(?=\d)/g, " ").replace(/(^|[^a-z0-9])[dl]\s?['\u2019](?=[a-z0-9])/g, "$1 ").replace(/[\u00b0\u00ba\u2018\u2019\u201c\u201d\u00ab\u00bb\u2013\u2014\u2026\u00a0\u202f]/g, " ")
+      .match(/[a-z]+|\d+|[^\x00-\x7f]+/g) || []).map(function (m) { return ABREGE.hasOwnProperty(m) ? ABREGE[m] : m; });
+  }
+  function chiffre(m) { return /^\d/.test(m); }
+  
+  function enPlus(T, L) {
+    var D = L.filter(chiffre);
+    return T.filter(function (m, i) {
+      var apres = i > 0 && chiffre(T[i - 1]), fin = i === T.length - 1, k;
+      if (chiffre(m)) { k = D.indexOf(m); if (k >= 0) D.splice(k, 1); return k < 0; }
+      if (m === "b" && !fin && T[i + 1].length === 4 && D.indexOf(T[i + 1]) >= 0) return false;
+      if (apres && m.length === 1) return !L.some(function (l, j) { return l === m && j > 0 && chiffre(L[j - 1]); });   
+      if (VIDES.test(m) || L.indexOf(m) >= 0) return false;
+      return !(/^[a-z]/.test(m) && !new RegExp("^(?:" + DETAIL + ")$").test(m) && (!apres || m.length > 2)
+        && L.some(function (l) { return l.indexOf(m) === 0 && (fin || m.length > 2); }));
+    });
+  }
+  
+  function ecritEntier(nom, T) {
+    function la(m) { return VIDES.test(m) || T.indexOf(m) >= 0; }
+    return morceaux(nom).filter(chiffre).every(la) && nom.split(" - ").some(function (n) { return morceaux(n).every(la); });
+  }
+  
+  function maisonEcrite(it, T) {
+    var s = " " + T.join(" ") + " ", n = " " + morceaux(it.maison).join(" ") + " ";
+    return it.rue.split(" - ").some(function (l) {
+      var v = " " + morceaux(l).join(" "), k = s.indexOf(v + n);
+      return s.indexOf(n + v.slice(1) + " ") === 0 || (k >= 0 && new RegExp("^(?:$|\\d|(?:" + DETAIL + "|[a-z]) )").test(s.slice(k + v.length + n.length)));
+    });
+  }
+  
+  function aNumero(t, nom, cp) {
+    var b = " " + nu(t) + " ";
+    (nom.match(/\d+/g) || []).concat(cp || []).forEach(function (x) { b = b.replace(new RegExp("(\\D)" + x + "(?!\\d)"), "$1"); });
+    b = b.replace(new RegExp("(\\d[a-z]?)(" + DETAIL + ")(?=\\d)", "g"), "$1 $2").replace(/(?:\+|\b0)\d[\d\s.\/-]{6,}/g, " ").replace(new RegExp("(^|[^a-z])(?:" + DETAIL + "|b)[\\s.:]*[a-z]?\\d+", "g"), "$1 ").replace(/([a-z]{4})(?=\d)/g, "$1 ")
+      .replace(/\d{1,2}[.:]\d\d(?!\d)/g, " ")
+      .replace(/\d+\s?(?:er|e|i?eme|de|ste|st|nd|rd|th)?\s?(?:etages?(?!\s*\d)|floor(?!\s*\d)|verdieping(?!\s*\d)|pers|personnes?|persons?|personen|people|pax|passagers?|passengers?|passagiers?|adultes?|adults?|volwassenen|enfants?|child(?:ren)?|kids?|kind(?:eren)?|bebes?|bab(?:y|ies|ys)|valises?|suitcases?|koffers?|bagages?|bags?|sacs?|tas(?:sen)?|arrets?|stops?|chiens?|dogs?|hond(?:en)?|h|hrs?|heures?|hours?|u|uur|uren|am|pm|min|minutes?|minuten|h\d\d|u\d\d|jan(?:vier|uary|uari)|fev(?:rier)|feb(?:ruary|ruari)|mar(?:s|ch)|maart|a[vp]ril|mai|may|mei|jui?n[ei]?|jui?l(?:let|y|i)|aout|august(?:us)?|septemb(?:re|er)|o[ck]tob(?:re|er)|novemb(?:re|er)|decemb(?:re|er))(?![a-z0-9])/g, " ");
+    return new RegExp("[^a-z0-9](?!(?:1[012]\\d0|[2-9]\\d{3})(?!\\d))\\d{1,4}(?:\\s?(?:bis|ter|quater)|[a-z])?(?![a-z0-9])").test(b);
+  }
+  
+  function composer(texte, it, ville, rue) {
+    var det = it.det || "", cp = it.cp || "", maison = !!it.maison, T = morceaux(texte), M = morceaux(it.maison || ""), base, dit, reste;
+    var plus = enPlus(T, morceaux([it.nom, it.commune, det, det.indexOf(cp) < 0 ? cp : "", /^1[012]\d\d$/.test(cp) ? "bruxelles" : ""].join(" ")));
+    
+    var autre = maison && plus.length && chiffre(plus[0]) && (plus.length < 2 || (plus.length < 3 && /^(?:[a-z]|bis|ter|quater)$/.test(plus[1]))) && M.every(function (m) { return T.indexOf(m) < 0; });
+    function relie(v) { return !v ? "" : (v.charAt(0) === "(" ? " " : " — ") + v; }
+    if (!plus.length || autre || (!rue && !maison && !plus.some(function (m) { return chiffre(m) || new RegExp("^(?:" + DETAIL + ")$").test(m); })))
+      return { base: it.nom, ajout: rue && !/\d/.test(it.nom) && rue !== "place" ? (ville ? ", " + ville : "") : relie(ville), garde: false, numero: false };
+    base = texte.replace(/^[\s,;]+|[\s,;\u2014-]+$/g, ""); reste = T.slice();
+    dit = maison ? maisonEcrite(it, T) : ecritEntier(it.nom, T);
+    if (dit) morceaux(it.nom).forEach(function (m) { var k = reste.indexOf(m); if (k >= 0) reste.splice(k, 1); });
+    return { base: base, ajout: dit ? (ville && ecritEntier(ville, reste) ? "" : relie(ville)) : " — " + it.nom + (ville.charAt(0) === "(" ? " " + ville : ville ? ", " + ville : ""), garde: true, numero: aNumero(base, it.nom, cp) };
   }
 
   function brancher(input) {
@@ -2766,6 +2878,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
       if (r.height > dessous) liste.style.maxHeight = Math.max(92, dessous) + "px";
     }
     function surligner(i) {
+      if (!items.length) return;   
       curseur = i;
       [].forEach.call(liste.children, function (li, k) {
         li.setAttribute("aria-selected", k === i ? "true" : "false");
@@ -2773,35 +2886,58 @@ document.getElementById("y").textContent = new Date().getFullYear();
       if (i >= 0 && liste.children[i]) { liste.children[i].scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", liste.children[i].id); }
       else input.removeAttribute("aria-activedescendant");
     }
-    var aide = document.getElementById("aide-" + input.id), choisi = null;
+    var aide = document.getElementById("aide-" + input.id), choisi = null, page = null;
+    
+    function sansAjout(v) {
+      var A = page ? page.ajout : "", k, i, r, j;
+      for (k = A.length; k > 3; k--) {
+        i = v.lastIndexOf(A.slice(0, k)); r = v.slice(i + k);
+        if (i < 0 || (k < 6 && k < A.length && r.trim())) continue;
+        if (k < A.length) {
+          j = r.indexOf(A.slice(k));
+          if (j >= 0) r = r.slice(0, j) + r.slice(j + A.length - k);
+          else { r = r.replace(/^[^\s,]+/, ""); for (j = A.length - k; j > 2; j--) if (r.indexOf(A.slice(-j)) === 0) { r = r.slice(j); break; } }
+        }
+        v = v.slice(0, i) + r; break;
+      }
+      return v.replace(/[\s,\u2014-]+$/, "");
+    }
     function choisir(i) {
       var it = items[i];
       if (!it) return;
       champCoord.value = it.lat.toFixed(6) + "," + it.lon.toFixed(6);
       if (window.preparerTrajet) window.preparerTrajet();
-      var rue = /^highway\//.test(it.type || "") && !/\d/.test(it.nom), ville = (it.det || "").split(",")[0];
-      choisi = rue ? { rue: nu(it.nom), ville: nu(ville), cp: it.cp, coord: champCoord.value } : null;
-      if (rue) {
-        
-        input.value = it.nom + (ville ? ", " + ville : "");
-        if (aide) aide.hidden = false;
-        if (window.libelleHeure) window.libelleHeure();
-        fermer();
-        try { input.setSelectionRange(it.nom.length, it.nom.length); } catch (e) {}
-        input.focus();
-        return;
+      var route = /^highway\//.test(it.type || ""), voie = route || it.type === "place/square", ville = (it.det || "").split(",")[0];
+      if (!voie && it.ecrit !== undefined) ville = it.ecrit;
+      
+      var tape = sansAjout(input.value), ancien = page ? page.nom : "", x = nu(ancien), y = nu(it.nom);
+      if (ancien && ancien.indexOf(tape) === 0 && tape.length < ancien.length) tape = "";
+      else if (ancien && tape.indexOf(ancien) === 0 && x.indexOf(y) < 0 && y.indexOf(x) < 0) {
+        var suite = tape.slice(ancien.length), no = /^[\da-z]/i.test(suite) && ancien.match(/\d+$/);   
+        if (no) suite = no[0] + suite;
+        if (/^\d/.test(suite)) suite = " " + suite;
+        if (it.maison) suite = suite.replace(/^[\s,]*\d+\s?(?:bis|ter|quater|[a-z])?(?![a-z0-9])/i, "");   
+        tape = voie || it.maison || /^\s*,\s*[^\s\d]/.test(suite) ? it.nom + suite : "";
       }
-      var suite = it.ecrit === undefined ? ville : it.ecrit;
-      input.value = it.nom + (suite ? (suite.charAt(0) === "(" ? " " : " — ") + suite : "");
-      if (aide) aide.hidden = true;
+      var g = composer(tape, it, ville, route ? "route" : voie ? "place" : ""), rue = voie && (g.garde || (route && !/\d/.test(it.nom)));
+      page = { nom: g.base.indexOf(it.nom) === 0 ? it.nom : "", ajout: g.ajout };
+      choisi = rue ? { rue: nu(g.base).trim(), ajout: nu(g.ajout), ville: nu(ville), cp: it.cp, coord: champCoord.value, numero: g.numero || !route } : null;
+      input.dataset.voie = voie || it.maison ? g.base : "";
+      
+      if (rue && g.garde && !g.numero) g.base += " ";
+      input.value = g.base + g.ajout;
+      if (aide) aide.hidden = !rue || choisi.numero;   
       if (window.libelleHeure) window.libelleHeure();
       fermer();
+      if (!rue) return;
+      try { input.setSelectionRange(g.base.length, g.base.length); } catch (e) {}   
+      input.focus();
     }
 
     function aideLibre(vide) {
       var li0 = document.createElement("li");
       li0.className = "libre";
-      li0.textContent = vide && window.MODE_CONTACT ? "Address not found? Type it in full, it will be sent as is." : "Number not found? Pick the street, then add your number after it.";
+      li0.textContent = vide && window.MODE_CONTACT ? "Address not found? Type it in full, it will be sent as is." : "Number not found? Pick the street, then check your number.";
       liste.appendChild(li0);
     }
     function afficher(res, avecNumero) {
@@ -2849,7 +2985,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
     
     champCoord.value = input.avance && input.value === input.avance[0] ? input.avance[1] : "";
     function majCroix() { if (effacer) effacer.hidden = !input.value; }
-    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; choisi = null; if (aide) aide.hidden = true; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
+    if (effacer) effacer.addEventListener("click", function () { input.value = ""; champCoord.value = ""; choisi = page = null; if (aide) aide.hidden = true; majCroix(); if (window.libelleHeure) window.libelleHeure(); fermer(); input.focus(); });
     majCroix();
 
     input.addEventListener("input", function () {
