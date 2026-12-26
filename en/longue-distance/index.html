@@ -1083,7 +1083,7 @@ footer .logo{color:var(--ink)}
         var simple = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }), semaine = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" }),
             annee = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
         
-        var sepH = document.documentElement.lang === "fr" ? " h " : ":", ecritLe = "", propose = "", i;
+        var sepH = document.documentElement.lang === "fr" ? " h " : ":", ecritLe = "", propose = "", jours = 21, i;
         
         window.heureBelge = function () {
           var d = new Date(), p = {}, b;
@@ -1094,11 +1094,11 @@ footer .logo{color:var(--ink)}
           } catch (e) {}
           return b && !isNaN(b.getTime()) ? b : d;
         };
-        
+
         var ecrireJours = function (auj, garde) {
           jour.textContent = "";
           if (garde && garde < iso(auj)) ajouter(jour, garde, semaine.format(new Date(garde + "T12:00")));
-          for (var j = 0, x; j < 365; j++) {
+          for (var j = 0, x; j < jours; j++) {
             
             x = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + j);
             
@@ -1107,6 +1107,14 @@ footer .logo{color:var(--ink)}
           ecritLe = iso(auj);
         };
         ecrireJours(window.heureBelge());
+        var toutEcrire = function () {
+          if (jours === 365) return;
+          var choisi = jour.value; jours = 365; ecrireJours(window.heureBelge(), choisi); jour.value = choisi;
+        };
+        if (window.addEventListener) {
+          window.addEventListener("load", function () { setTimeout(toutEcrire, 0); });
+          ["pointerdown", "touchstart", "mousedown", "focus"].forEach(function (ev) { jour.addEventListener(ev, toutEcrire, { passive: true }); });
+        } else toutEcrire();
         for (i = 0; i < 96; i++) ajouter(heure, deux(i >> 2) + ":" + deux(i % 4 * 15), deux(i >> 2) + sepH + deux(i % 4 * 15));
         
         window.proposerDepart = function (memeJour) {
@@ -1144,8 +1152,15 @@ footer .logo{color:var(--ink)}
 
         window.atterrit = function () {
           var m = document.querySelector('.mode[aria-selected="true"]'), a = par("a").value, v = par("a").dataset.voie;   
-          return !(m && m.dataset.mode === "heure") && !(v && a.indexOf(v) === 0) && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
-            && !/[a-z][^\d]*\b\d{1,3}\b/i.test(a.split(" — ").slice(1).join(" "))   
+          if (m && m.dataset.mode === "heure") return false;
+          
+          var e = (window.EPINGLES || []).filter(function (e) { return /a[eé]roport|airport|luchthaven/i.test(e.nom) && a.indexOf(e.nom) === 0; })[0];
+          var suite = e ? a.slice(e.nom.length) : (a.match(/^\s*(?:(?:l['’]|the|de|brussels|bruxelles|brussel|charleroi|zaventem|bru|crl)\s*)*(?:a[eé]roport|airport|luchthaven|vliegveld)(?![a-zà-ÿ])(?:\s+(?:de\s|d['’]|van\s|of\s)?\s*(?:bruxelles|brussels?|charleroi|zaventem|li[eè]ge|luik|anvers|antwerpen|antwerp|national|sud|south))*(.*)$/i) || [])[1];
+          if (suite && /^\s*(?:[+&>]|[,;\/-]?\s*(?:puis|ensuite|et|via|plus|then|and|next(?!\s+(?:to|door)\b)|daarna|dan|vervolgens|(?:(?:avec|with|met)\s+)?(?:une?\s+|an?\s+|een\s+)?(?:arr[eê]t|stop(?:ping)?|tussenstop)(?!\s+(?:de |du )?(?:bus|tram|taxi))|en\s+passant)[\s:,])/i.test(suite)) return true;
+          if (suite && (window.EPINGLES || []).some(function (e) { return /luchthaven/i.test(e.nom); }) && /^\s*,?\s*en\s+(?!parking|p\d|hotel|face|bas|haut|sort)/i.test(suite)) return true;
+          var arret = !!suite && /^\s*(?:[,;\/]|-\s)/.test(suite);   
+          return (arret || !(v && a.indexOf(v) === 0)) && /\b(a[eé]roport|airport|luchthaven|vliegveld)\b/i.test(a)
+            && (arret || !/[a-z][^\d]*\b\d{1,3}\b/i.test(a.split(" — ").slice(1).join(" ")))   
             && !/[oô]tel\b|\bnh\b|business|marriott|courtyard|mercure|best western|b&b|parking|ibis|sheraton|hilton|radisson|crowne|holiday inn|park inn|van der valk|moxy|\b(rue|r|avenue|ave?|route|rte|boulevard|bl?v?d|chauss[eé]e|ch|pr[eè]s|proche|c[oô]t[eé])\.? (de )?(l.)?a[eé]roport|\b(near|nabij|vlakbij|dichtbij) (the |de )?(airport|luchthaven)/i.test(a);
         };
         window.etiqueterHeure = function () {
@@ -1199,7 +1214,7 @@ footer .logo{color:var(--ink)}
         { nom:"Brussels-North station", det:"Schaerbeek", lat:50.8598, lon:4.3607,
           mots:"nord noord gare train bruxelles" },
         { nom:"Brussels-Luxembourg station", det:"Ixelles · European Quarter", lat:50.8393, lon:4.3745,
-          mots:"luxembourg gare train europeen schuman" },
+          mots:"luxembourg gare train europeen" },
         { nom:"Grand-Place, Brussels", det:"Brussels · centre", lat:50.8467, lon:4.3525,
           mots:"grand place grote markt centre ville bruxelles" }
         ];
@@ -1866,6 +1881,7 @@ window.TARIFS = {
   function departPasse() { var d = departChoisi(); return !!d && d < window.heureBelge(); }
   
   function direPasse() {
+    if (window.departTouche) window.tenirDepart();   
     if (!window.heureTouche && !avantPlage && new Date(champDate.value + "T23:59:59") > window.heureBelge()) erreur("h"); else erreur("d", textePasse());
   }
 
@@ -2691,7 +2707,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var foin = nu(e.nom) + " " + nu(e.mots);
       return ms.every(function (m) { return foin.indexOf(m) >= 0; });
     }).map(function (e) {
-      return { nom:e.nom, det:e.det, lat:e.lat, lon:e.lon, epingle:true, ecrit:"" };   
+      return { nom:e.nom, det:e.det, lat:e.lat, lon:e.lon, epingle:true, ecrit:"", mots:e.mots };   
     });
   }
 
@@ -2718,9 +2734,13 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var nom = p.name || [p.street, p.housenumber].filter(Boolean).join(" ");
       if (!nom) return;
       
-      var rueDe = p.street && p.name ? p.street + (p.housenumber && !(" " + p.street + " ").includes(" " + p.housenumber + " ") ? " " + p.housenumber : "") : "", localite = p.osm_key === "place" && !p.street && !/^(house|square|plot|farm)$/.test(p.osm_value), villeDe = p.city || (localite ? p.county : p.postcode) || "";
+      if (p.osm_key === "railway" && /^(?:station|halt|stop|platform)$/.test(p.osm_value) && !/gare|station|bahnhof|airport|aeroport|luchthaven/.test(nu(nom)))
+        nom = (/bruxelles|brussel/i.test(p.state || "") ? "Station " : /^[aeiouyh]/.test(nu(nom)) ? "Gare d\u2019" : "Gare de ") + nom;
+      
+      var rueDe = p.street && p.name ? p.street + (p.housenumber && !(" " + p.street + " ").includes(" " + p.housenumber + " ") ? " " + p.housenumber : "") : "", localite = /^(?:place|boundary)$/.test(p.osm_key) && !p.street && !/^(house|square|plot|farm)$/.test(p.osm_value), villeDe = p.city || (localite ? p.county : p.postcode) || "";
 
-      var cle = nu(nom) + "|" + nu(p.city || ""), freres = vus[cle] || (vus[cle] = []);
+      var quai = /^(?:railway|public_transport)$/.test(p.osm_key) || p.osm_value === "train_station";
+      var cle = (quai ? "gare|" + sansGare(nu(p.name || nom)) : nu(nom)) + "|" + nu(p.city || ""), freres = vus[cle] || (vus[cle] = []);
       
       if (freres.some(function (o) { var dx = (o.lon - c[0]) * 70, dy = (o.lat - c[1]) * 111; return dx * dx + dy * dy < 2.25; })) return;
       
@@ -2743,7 +2763,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
         ms.forEach(function (m) { if (nn.indexOf(m) >= 0) trouves++; });
         sc += 30 * (trouves / ms.length);
       }
-      var it = { nom:nom, commune:p.city || "", cp:p.postcode || "", lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || ""), maison:p.name ? "" : p.housenumber || "", rue:p.street || "" };
+      var it = { nom:nom, commune:p.city || "", cp:p.postcode || "", lat:c[1], lon:c[0], sc:sc, type:(p.osm_key || "") + "/" + (p.osm_value || ""), maison:p.name ? "" : p.housenumber || "", rue:p.street || "", localite:localite, quai:quai };
       it.nommer = function (cp) {
         var v = cp && p.postcode && villeDe && villeDe !== p.postcode ? p.postcode + " " + villeDe : villeDe;
         
@@ -2752,8 +2772,8 @@ document.getElementById("y").textContent = new Date().getFullYear();
         
         it.ecrit = [rueDe, v || p.state].filter(Boolean).join(", ");
         
-        if (localite && !p.city) it.ecrit = p.state && (cp || !/^(city|town|municipality)$/.test(p.osm_value)) ? "(" + p.state + ")" : "";
-        else if (!rueDe && nu(villeDe) === nu(nom)) it.ecrit = "";
+        if (localite && !p.city) it.ecrit = p.state && (cp || !/^(city|town|municipality|administrative)$/.test(p.osm_value)) ? "(" + p.state + ")" : "";
+        else if (!rueDe && (nu(villeDe) === nu(nom) || nu(villeDe) === nu(p.name || ""))) it.ecrit = "";   
       };
       freres.push(it); it.freres = freres; out.push(it);
     });
@@ -2762,12 +2782,20 @@ document.getElementById("y").textContent = new Date().getFullYear();
     return out;
   }
   
+  function meme(b, p) {
+    var foin = morceaux(p.nom + " " + (p.mots || "")), M = morceaux(b);
+    return M.indexOf("bruxelles") >= 0 && M.every(function (m) { return foin.indexOf(m) >= 0; });
+  }
+  function sansGare(n) { return n.replace(/^(?:gare d(?:e |['\u2019] ?)|station )/, ""); }
+  
   function fusionner(pins, res) {
-    var cles = pins.map(function (p) { return nu(p.nom); });
     return pins.concat(res.filter(function (r) {
-      var n = nu(r.nom), memeFamille = /station|halt|aerodrome|terminal|stop/.test(r.type || "");
-      
-      return !cles.some(function (c) { return c === n || (memeFamille && (c.indexOf(n) >= 0 || n.indexOf(c) >= 0)); });
+      var n = nu(r.nom), noms = n.split(" - ").map(sansGare), vol = /aerodrome|terminal/.test(r.type || ""), memeFamille = vol || /station|halt|stop|platform/.test(r.type || "");
+
+      return !pins.some(function (p) {
+        var c = nu(p.nom), dx = (p.lon - r.lon) * 70, dy = (p.lat - r.lat) * 111;
+        return c === n || (memeFamille && dx * dx + dy * dy < (vol ? 25 : 2.25) && (n.indexOf(c) >= 0 || noms.some(function (b) { return c.indexOf(b) >= 0 || meme(b, p); })));
+      });
     }));
   }
 
@@ -2795,7 +2823,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
   var VIDES = /^(?:de|du|la|le|les|des|et|aux|a|d|l|van|der|den|het|the|of|n|no|nr|numero|belgique|belgium|belgie)$/;
   
   function morceaux(t) {
-    return (nu(t).replace(/\bn(?:[\u00b0\u00ba]|o\b)\.?\s*(?=\d)/g, " ").replace(/(^|[^a-z0-9])[dl]\s?['\u2019](?=[a-z0-9])/g, "$1 ").replace(/[\u00b0\u00ba\u2018\u2019\u201c\u201d\u00ab\u00bb\u2013\u2014\u2026\u00a0\u202f]/g, " ")
+    return (nu(t).replace(/(^|[^a-z0-9])b-\s?(?=[1-9]\d{3}(?!\d))|(^|[a-z,;(]\s*)\bb\s-\s?(?=[1-9]\d{3}(?!\d))|,\s*b\s(?=[1-9]\d{3}(?!\d))/g, "$1$2 ").replace(/\bn(?:[\u00b0\u00ba]|o\b)\.?\s*(?=\d)/g, " ").replace(/(^|[^a-z0-9])[dl]\s?['\u2019](?=[a-z0-9])/g, "$1 ").replace(/[\u00b0\u00ba\u2018\u2019\u201c\u201d\u00ab\u00bb\u2013\u2014\u2026\u00a0\u202f]/g, " ")
       .match(/[a-z]+|\d+|[^\x00-\x7f]+/g) || []).map(function (m) { return ABREGE.hasOwnProperty(m) ? ABREGE[m] : m; });
   }
   function chiffre(m) { return /^\d/.test(m); }
@@ -2805,7 +2833,7 @@ document.getElementById("y").textContent = new Date().getFullYear();
     return T.filter(function (m, i) {
       var apres = i > 0 && chiffre(T[i - 1]), fin = i === T.length - 1, k;
       if (chiffre(m)) { k = D.indexOf(m); if (k >= 0) D.splice(k, 1); return k < 0; }
-      if (m === "b" && !fin && T[i + 1].length === 4 && D.indexOf(T[i + 1]) >= 0) return false;
+      if (m === "b" && !apres && !fin && T[i + 1].length === 4 && D.indexOf(T[i + 1]) >= 0) return false;
       if (apres && m.length === 1) return !L.some(function (l, j) { return l === m && j > 0 && chiffre(L[j - 1]); });   
       if (VIDES.test(m) || L.indexOf(m) >= 0) return false;
       return !(/^[a-z]/.test(m) && !new RegExp("^(?:" + DETAIL + ")$").test(m) && (!apres || m.length > 2)
@@ -2835,18 +2863,45 @@ document.getElementById("y").textContent = new Date().getFullYear();
     return new RegExp("[^a-z0-9](?!(?:1[012]\\d0|[2-9]\\d{3})(?!\\d))\\d{1,4}(?:\\s?(?:bis|ter|quater)|[a-z])?(?![a-z0-9])").test(b);
   }
   
-  function composer(texte, it, ville, rue) {
-    var det = it.det || "", cp = it.cp || "", maison = !!it.maison, T = morceaux(texte), M = morceaux(it.maison || ""), base, dit, reste;
-    var plus = enPlus(T, morceaux([it.nom, it.commune, det, det.indexOf(cp) < 0 ? cp : "", /^1[012]\d\d$/.test(cp) ? "bruxelles" : ""].join(" ")));
+  function ecart(a, b) {
+    var d = [], i, j, p, q;
+    for (j = 0; j <= b.length; j++) d[j] = j;
+    for (i = 1; i <= a.length; i++) for (p = d[0], d[0] = i, j = 1; j <= b.length; j++) { q = d[j]; d[j] = Math.min(q + 1, d[j - 1] + 1, p + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); p = q; }
+    return d[b.length];
+  }
+  
+  function lieuEcrit(L, T, plus) {
+    function mot(m) { return !chiffre(m) && !VIDES.test(m); }
+    return T.filter(mot).length > 1 && plus.some(function (m) { return mot(m) && !L.some(function (l) { return m.length > 3 && !chiffre(l) && ecart(m, l) <= (m.length > 6 ? 2 : 1); }); });
+  }
+  
+  var LIEN = /[+&>;]|\s[\/-]\s+(?!\d)|(?:^|[^a-z])(?:puis|ensuite|et|via|apres|avec|arret|plus|then|and|next|after|with|stop|en|daarna|dan|na|vervolgens|met|tussenstop|stoppen)(?![a-z])/;
+  
+  var NOMMEE = /\s(?:rue|avenue|boulevard|chaussee|route|place|aeroport|airport|luchthaven|steenweg)(?:\s(?:de|du|des|la|le|les|van|der|den|het))*\s[a-z]+(?=\s)/g;
+
+  function composer(texte, it, ville, rue, apres) {
+    if (nu(it.nom).indexOf(nu(texte).trim()) === 0) texte = "";   
+    var det = it.det || "", cp = it.cp || "", maison = !!it.maison, T = morceaux(texte), M = morceaux(it.maison || ""), base, dit, reste, bout;
+    var L = morceaux([it.nom, it.commune, det, det.indexOf(cp) < 0 ? cp : "", /^1[012]\d\d$/.test(cp) ? "bruxelles" : "", it.mots || "", it.quai ? "gare station train trein statie metro tram bus arret halte stop" : ""].join(" ")), plus = enPlus(T, L);
+    if (apres === undefined) apres = texte;
     
     var autre = maison && plus.length && chiffre(plus[0]) && (plus.length < 2 || (plus.length < 3 && /^(?:[a-z]|bis|ter|quater)$/.test(plus[1]))) && M.every(function (m) { return T.indexOf(m) < 0; });
     function relie(v) { return !v ? "" : (v.charAt(0) === "(" ? " " : " — ") + v; }
-    if (!plus.length || autre || (!rue && !maison && !plus.some(function (m) { return chiffre(m) || new RegExp("^(?:" + DETAIL + ")$").test(m); })))
+    if (!plus.length || autre || (!rue && !maison && !lieuEcrit(L, T, plus) && !plus.some(function (m) { return chiffre(m) || new RegExp("^(?:" + DETAIL + ")$").test(m); })))
       return { base: it.nom, ajout: rue && !/\d/.test(it.nom) && rue !== "place" ? (ville ? ", " + ville : "") : relie(ville), garde: false, numero: false };
-    base = texte.replace(/^[\s,;]+|[\s,;\u2014-]+$/g, ""); reste = T.slice();
-    dit = maison ? maisonEcrite(it, T) : ecritEntier(it.nom, T);
-    if (dit) morceaux(it.nom).forEach(function (m) { var k = reste.indexOf(m); if (k >= 0) reste.splice(k, 1); });
-    return { base: base, ajout: dit ? (ville && ecritEntier(ville, reste) ? "" : relie(ville)) : " — " + it.nom + (ville.charAt(0) === "(" ? " " + ville : ville ? ", " + ville : ""), garde: true, numero: aNumero(base, it.nom, cp) };
+    base = texte.replace(/^[\s,;]+|[\s,;\u2014-]+$/g, ""); reste = morceaux(apres);
+    dit = maison ? maisonEcrite(it, reste) : ecritEntier(it.nom, reste);
+    
+    bout = it.localite && !dit && base.match(/[\s,]*(?:,|\u2014)\s*([^,\u2014]+)$/);
+    if (bout && bout.index > 0 && nu(it.nom).indexOf(nu(bout[1]).trim()) === 0) base = base.slice(0, bout.index);
+    if (dit) {
+      
+      var bouts = nu(apres).split(LIEN), dernier = morceaux(bouts[bouts.length - 1]);
+      if (maison ? maisonEcrite(it, dernier) : ecritEntier(it.nom, dernier)) reste = dernier;
+      morceaux(it.nom).forEach(function (m) { var k = reste.lastIndexOf(m); if (k >= 0) reste.splice(k, 1); });
+      reste = (" " + reste.join(" ") + " ").replace(NOMMEE, " ").trim().split(" ");
+    }
+    return { base: base, ajout: dit ? (ville && ecritEntier(ville, reste) ? "" : relie(ville)) : " — " + it.nom + (ville.charAt(0) === "(" ? " " + ville : ville ? ", " + ville : ""), garde: true, numero: aNumero(apres === texte ? base : apres, it.nom, cp) };
   }
 
   function brancher(input) {
@@ -2910,17 +2965,30 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var route = /^highway\//.test(it.type || ""), voie = route || it.type === "place/square", ville = (it.det || "").split(",")[0];
       if (!voie && it.ecrit !== undefined) ville = it.ecrit;
       
-      var tape = sansAjout(input.value), ancien = page ? page.nom : "", x = nu(ancien), y = nu(it.nom);
-      if (ancien && ancien.indexOf(tape) === 0 && tape.length < ancien.length) tape = "";
-      else if (ancien && tape.indexOf(ancien) === 0 && x.indexOf(y) < 0 && y.indexOf(x) < 0) {
-        var suite = tape.slice(ancien.length), no = /^[\da-z]/i.test(suite) && ancien.match(/\d+$/);   
-        if (no) suite = no[0] + suite;
-        if (/^\d/.test(suite)) suite = " " + suite;
-        if (it.maison) suite = suite.replace(/^[\s,]*\d+\s?(?:bis|ter|quater|[a-z])?(?![a-z0-9])/i, "");   
-        tape = voie || it.maison || /^\s*,\s*[^\s\d]/.test(suite) ? it.nom + suite : "";
+      var v = input.value, tape = v, apres = v, propre = sansAjout(v), ancien = page ? page.nom : "";
+      if (page) {
+        var plat = function (s) { return s.replace(/[\s,\u2014-]+/g, " ").trim(); }, sansNo = function (s) { return morceaux(s.replace(/\s\d+\s?[a-z]?$/i, "")).join(" "); };
+        var k = page.ajout ? v.lastIndexOf(page.ajout) : -1, fin = k < 0 ? "" : v.slice(k + page.ajout.length), meme2 = sansNo(page.lieu) === sansNo(it.nom), zone = propre.indexOf(page.base) === 0 ? propre.slice(page.base.length) : propre, A = morceaux(zone);
+        if (/^[a-z\d'’-]/i.test(fin)) { k = -1; fin = ""; }   
+        var lien = LIEN.test(nu(zone)), adresse = it.localite && page.fixe, complement = new RegExp("^(?:\\d+|[a-z]|" + DETAIL + ")$"), nom = morceaux(it.nom), intact = propre.indexOf(page.base) === 0,
+
+          nomme = intact && A.some(function (m) { return !(m === "chaussee" && A.indexOf("rez") >= 0) && /^(?:rue|avenue|boulevard|chaussee|place|square|route|allee|chemin|dreve|clos|quai|impasse|street|road|gare|station|metro|hotel|aeroport|airport|luchthaven|hopital|clinique)$/.test(m) || (m.length > 2 && !chiffre(m) && !VIDES.test(m) && nom.some(function (l) { return l.indexOf(m) === 0; })); }),
+          autreLieu = function (connus) { return intact && A.some(function (m) { return !complement.test(m) && !VIDES.test(m) && !/^(?:pers|personnes?|persons?|personen|people|pax|passag(?:ers?|iers?)|passengers?|valises?|suitcases?|koffers?|bagages?|bags?|sacs?|tas|tassen|heures?|h|u|uur)$/.test(m) && !connus.some(function (l) { return l.indexOf(m) === 0 || (m.length > 3 && ecart(m, l) <= (m.length > 6 ? 2 : 1)); }); }); }, redit = A.some(function (m) { return m.length > 1 && !chiffre(m) && !VIDES.test(m) && !/^(?:rue|avenue|boulevard|chaussee|place|square|route|allee|chemin|dreve|clos|quai|impasse|street|road|saint|sainte)$/.test(m) && nom.indexOf(m) >= 0; });   
+        if (plat(v) === plat(page.base + page.ajout)) tape = adresse && ecritEntier(it.nom, morceaux((page.base + page.ajout).slice(ancien.length))) ? v : page.garde ? page.tape : meme2 && !it.localite ? propre : "";
+        else if (ancien && ancien.indexOf(v.trim()) === 0 && v.trim().length < ancien.length) tape = "";
+        else if (adresse) { if (k >= 0 && !lien && !autreLieu(nom)) tape = v.slice(0, k) + page.ajout.replace(/\s*[,\u2014][^,\u2014]*$/, "") + fin; }   
+        else if (!lien && !redit && (meme2 || !ancien) && !nomme) tape = propre;   
+        else if (!lien && ancien && propre.indexOf(ancien) === 0 && (k >= 0 || propre === v.replace(/[\s,—-]+$/, "")) && !autreLieu([]) && !redit) {
+          var suite = propre.slice(ancien.length), no = /^[\da-z]/i.test(suite) && ancien.match(/\d+$/);   
+          if (no) suite = no[0] + suite;
+          if (/^\d/.test(suite)) suite = " " + suite;
+          if (it.maison) suite = suite.replace(/^[\s,]*\d+\s?(?:bis|ter|quater|[a-z])?(?![a-z0-9])/i, "");   
+          tape = voie || it.maison || /^\s*,\s*[^\s\d]/.test(suite) ? it.nom + suite : !A.length || (page.fixe && A.every(chiffre)) ? "" : v;
+        }
+        apres = tape === v && k >= 0 && morceaux(fin).length ? fin : ancien && !meme2 && (tape === v || adresse) && tape.indexOf(ancien) === 0 ? tape.slice(ancien.length) : tape;
       }
-      var g = composer(tape, it, ville, route ? "route" : voie ? "place" : ""), rue = voie && (g.garde || (route && !/\d/.test(it.nom)));
-      page = { nom: g.base.indexOf(it.nom) === 0 ? it.nom : "", ajout: g.ajout };
+      var g = composer(tape, it, ville, route ? "route" : voie ? "place" : "", apres), rue = voie && (g.garde || (route && !/\d/.test(it.nom)));
+      page = { lieu: it.nom, nom: g.base.indexOf(it.nom) === 0 ? it.nom : "", base: g.base, ajout: g.ajout, garde: g.garde, tape: tape, fixe: !(it.localite || it.quai || it.epingle || /^aeroway/.test(it.type || "")) };
       choisi = rue ? { rue: nu(g.base).trim(), ajout: nu(g.ajout), ville: nu(ville), cp: it.cp, coord: champCoord.value, numero: g.numero || !route } : null;
       input.dataset.voie = voie || it.maison ? g.base : "";
       
