@@ -174,8 +174,19 @@ window.refTexte = function (base) { return base + " (réf. " + window.refCode() 
 
 window.evt = function (nom, data) { try { if (window.fbq) fbq('track', nom, data || {}); } catch (e) {} };
 </script>
-<link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/petrona-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+
+(function () {
+  if (String(document.referrer).indexOf(location.origin + "/") !== 0) return;
+  var P = ["geist", "petrona"], i, l;
+  for (i = 0; i < P.length; i++) {
+    l = document.createElement("link");
+    l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = "anonymous";
+    l.href = "/assets/fonts/" + P[i] + "-latin.woff2";
+    document.head.appendChild(l);
+  }
+})();
+</script>
 
 <style>
 [hidden]{display:none!important}
@@ -189,8 +200,11 @@ window.evt = function (nom, data) { try { if (window.fbq) fbq('track', nom, data
 @font-face{font-family:'Petrona';font-style:normal;font-weight:530;font-display:swap;src:url(/assets/fonts/petrona-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Petrona';font-style:normal;font-weight:530;font-display:swap;src:url(/assets/fonts/petrona-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
+
+@font-face{font-family:"Geist repli";font-weight:100 900;src:local("Arial");size-adjust:102.70%;ascent-override:98.34%;descent-override:29.21%;line-gap-override:0%}
+@font-face{font-family:"Geist repli bis";font-weight:100 900;src:local("Roboto"),local("Roboto-Regular");size-adjust:103.32%;ascent-override:97.75%;descent-override:29.04%;line-gap-override:0%}
 @font-face{font-family:"Petrona repli";src:local("Georgia");size-adjust:99.3%}
-@font-face{font-family:"Petrona repli bis";src:local("Noto Serif"),local("NotoSerif-Regular"),local("NotoSerif");size-adjust:92.1%}
+@font-face{font-family:"Petrona repli bis";src:local("Noto Serif"),local("NotoSerif-Regular"),local("NotoSerif");size-adjust:89%;ascent-override:96.6%;descent-override:30.3%;line-gap-override:0%}
 
 
 :root{
@@ -212,7 +226,7 @@ html:not(.avec-prix) :is(#tarifs,a[href$="#tarifs"]){display:none}
 html,body{overflow-x:clip}   
 body{
   margin:0;background:var(--cream);color:var(--ink);
-  font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:"Geist","Geist repli","Geist repli bis",system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:16px;line-height:24px;letter-spacing:.15px;
 }
 img{max-width:100%;display:block}
@@ -300,7 +314,7 @@ section{padding-block:var(--s-7xl)}
   align-items:center;justify-content:center;box-sizing:border-box;
   border-radius:999px;text-align:center;border:none;color:#fff;background-color:#0f63bd;
   min-height:40px;padding:var(--s-2xs) var(--s-sm);
-  font-family:"Geist",sans-serif;font-weight:500;font-size:16px;line-height:24px;letter-spacing:.15px;
+  font-family:"Geist","Geist repli","Geist repli bis",sans-serif;font-weight:500;font-size:16px;line-height:24px;letter-spacing:.15px;
   transition:background-color .2s ease-in-out
 }
 .btn:not(:disabled):hover{background-color:#0d4a8c}
@@ -370,7 +384,7 @@ section{padding-block:var(--s-7xl)}
   cursor:pointer;position:relative;align-content:center;border:1px solid transparent;
   border-radius:999px;text-align:center;background:transparent;color:#fff;
   padding:var(--s-3xs) var(--s-sm);min-height:32px;
-  font-family:"Geist",sans-serif;font-weight:500;font-size:16px;line-height:24px;letter-spacing:.15px;
+  font-family:"Geist","Geist repli","Geist repli bis",sans-serif;font-weight:500;font-size:16px;line-height:24px;letter-spacing:.15px;
   transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out
 }
 .mode[aria-selected="true"]{background-color:var(--blue);color:#fff}
@@ -387,7 +401,7 @@ section{padding-block:var(--s-7xl)}
 .fld{position:relative;display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0}
 .fld.fld-go{flex:0 0 auto;justify-content:flex-end}
 .fld label{
-  color:#fff;font-family:"Geist",sans-serif;font-weight:500;
+  color:#fff;font-family:"Geist","Geist repli","Geist repli bis",sans-serif;font-weight:500;
   font-size:16px;line-height:24px;letter-spacing:.15px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
@@ -407,7 +421,7 @@ section{padding-block:var(--s-7xl)}
   width:100%;padding:0 0 8px;border:none;
   box-shadow:inset 0 -1px 0 0 #fff;transition:box-shadow .2s ease-in-out;text-overflow:ellipsis;
   appearance:none;background:transparent;outline:none;color:#fff;
-  font-family:"Geist",sans-serif;font-weight:400;font-size:16px;line-height:24px;letter-spacing:.15px
+  font-family:"Geist","Geist repli","Geist repli bis",sans-serif;font-weight:400;font-size:16px;line-height:24px;letter-spacing:.15px
 }
 .fld input:not(:placeholder-shown){box-shadow:inset 0 -1px 0 0 #aeaeae}
 .fld input:-webkit-autofill{
@@ -2821,9 +2835,20 @@ document.getElementById("y").textContent = new Date().getFullYear();
     });
   }
   
-  function ecritEntier(nom, T) {
+  function nomsDe(it) { return it.maison ? it.rue.split(" - ") : it.localite || it.quai || /^(?:highway\/|place\/)/.test(it.type || "") ? it.nom.split(" - ") : [it.nom]; }
+  
+  function ecritEntier(N, T) {
     function la(m) { return VIDES.test(m) || T.indexOf(m) >= 0; }
-    return morceaux(nom).filter(chiffre).every(la) && nom.split(" - ").some(function (n) { return morceaux(n).every(la); });
+    return morceaux(N.join(" ")).filter(chiffre).every(la) && N.some(function (n) { return morceaux(n).every(la); });
+  }
+  
+  function placeNom(n, R, M) {
+    var S = morceaux(n).filter(function (m) { return !VIDES.test(m); }), i, j, k;
+    for (i = R.length - 1; S.length && i >= 0; i--) {
+      for (j = i, k = 0; j < R.length && k < S.length; j++) { if (R[j] === S[k]) k++; else if (!k || !VIDES.test(R[j])) break; }
+      if (k === S.length && (!M || R.slice(j, j + M.length).join() === M.join() || R.slice(Math.max(0, i - M.length), i).join() === M.join())) return i;
+    }
+    return M ? placeNom(n, R) : S.length ? R.lastIndexOf(S[S.length - 1]) : -1;
   }
   
   function maisonEcrite(it, T) {
@@ -2870,25 +2895,28 @@ document.getElementById("y").textContent = new Date().getFullYear();
     if (!plus.length || autre || (!rue && !maison && !lieuEcrit(L, T, plus) && !plus.some(function (m) { return chiffre(m) || new RegExp("^(?:" + DETAIL + ")$").test(m); })))
       return { base: it.nom, ajout: rue && !/\d/.test(it.nom) && rue !== "place" ? (ville ? ", " + ville : "") : relie(ville), garde: false, numero: false };
     base = texte.replace(/^[\s,;]+|[\s,;\u2014-]+$/g, ""); reste = morceaux(apres);
-    dit = maison ? maisonEcrite(it, reste) : ecritEntier(it.nom, reste);
+    dit = maison ? maisonEcrite(it, reste) : ecritEntier(nomsDe(it), reste);
     
     bout = it.localite && !dit && base.match(/[\s,]*(?:,|\u2014)\s*([^,\u2014]+)$/);
     if (bout && bout.index > 0 && nu(it.nom).indexOf(nu(bout[1]).trim()) === 0) base = base.slice(0, bout.index);
     if (dit) {
       
       var bouts = nu(apres).split(LIEN), dernier = morceaux(bouts[bouts.length - 1]);
-      if (maison ? maisonEcrite(it, dernier) : ecritEntier(it.nom, dernier)) reste = dernier;
+      if (maison ? maisonEcrite(it, dernier) : ecritEntier(nomsDe(it), dernier)) reste = dernier;
+      var debut = Math.max.apply(0, nomsDe(it).map(function (l) { return placeNom(l, reste, maison ? M : null); })), mots = morceaux(ville).concat(cp);
+      if (debut > 0 && !reste.slice(0, debut).every(function (m) { return VIDES.test(m) || /^\d{4}$/.test(m) || mots.indexOf(m) >= 0; })) reste = reste.slice(debut);
       morceaux(it.nom).forEach(function (m) { var k = reste.lastIndexOf(m); if (k >= 0) reste.splice(k, 1); });
       reste = (" " + reste.join(" ") + " ").replace(NOMMEE, " ").trim().split(" ");
     }
-    return { base: base, ajout: dit ? (ville && ecritEntier(ville, reste) ? "" : relie(ville)) : " — " + it.nom + (ville.charAt(0) === "(" ? " " + ville : ville ? ", " + ville : ""), garde: true, numero: aNumero(apres === texte ? base : apres, it.nom, cp) };
+    return { base: base, ajout: dit ? (ville && ecritEntier(ville.split(" - "), reste) ? "" : relie(ville)) : " — " + it.nom + (ville.charAt(0) === "(" ? " " + ville : ville ? ", " + ville : ""), garde: true, numero: aNumero(apres === texte ? base : apres, it.nom, cp) };
   }
 
   function brancher(input) {
     var liste = document.getElementById("ac-" + input.id);
     var champCoord = document.getElementById(input.id + "-coord");
     if (!liste || !champCoord) return;
-    var items = [], curseur = -1, minuteur = null, requete = 0;
+    var items = [], curseur = -1, minuteur = null, requete = 0, numeros = "";
+    function chiffres(s) { return (s.toLowerCase().match(/\d+(?:\s?[a-z](?![a-z\u00e0-\u00ff]))?/g) || []).join().replace(/\s/g, ""); }   
 
     function fermer() {
       clearTimeout(minuteur); requete++;
@@ -2947,28 +2975,29 @@ document.getElementById("y").textContent = new Date().getFullYear();
       
       var v = input.value, tape = v, apres = v, propre = sansAjout(v), ancien = page ? page.nom : "";
       if (page) {
-        var plat = function (s) { return s.replace(/[\s,\u2014-]+/g, " ").trim(); }, sansNo = function (s) { return morceaux(s.replace(/\s\d+\s?[a-z]?$/i, "")).join(" "); };
-        var k = page.ajout ? v.lastIndexOf(page.ajout) : -1, fin = k < 0 ? "" : v.slice(k + page.ajout.length), meme2 = sansNo(page.lieu) === sansNo(it.nom), zone = propre.indexOf(page.base) === 0 ? propre.slice(page.base.length) : propre, A = morceaux(zone);
+        var plat = function (s) { return s.replace(/[\s,\u2014-]+/g, " ").trim(); }, sansNo = function (s) { return morceaux(s.replace(/\s\d+\s?[a-z]?$/i, "")).join(" "); }, sansChiffres = function (s) { return morceaux(s.replace(/\d+(?:\s?(?:bis|ter|quater|[a-z])(?![a-z\u00e0-\u00ff]))?/gi, " ")).join(" "); };
+        var k = page.ajout ? v.lastIndexOf(page.ajout) : -1, fin = k < 0 ? "" : v.slice(k + page.ajout.length), N1 = page.noms.map(sansNo), N2 = nomsDe(it).map(sansNo), meme2 = (N1.length > N2.length ? N2 : N1).every(function (n) { return !!n && N1.indexOf(n) >= 0 && N2.indexOf(n) >= 0; }), zone = propre.indexOf(page.base) === 0 ? propre.slice(page.base.length) : propre, A = morceaux(zone);
         if (/^[a-z\d'’-]/i.test(fin)) { k = -1; fin = ""; }   
         var lien = LIEN.test(nu(zone)), adresse = it.localite && page.fixe, complement = new RegExp("^(?:\\d+|[a-z]|" + DETAIL + ")$"), nom = morceaux(it.nom), intact = propre.indexOf(page.base) === 0,
 
           nomme = intact && A.some(function (m) { return !(m === "chaussee" && A.indexOf("rez") >= 0) && /^(?:rue|avenue|boulevard|chaussee|place|square|route|allee|chemin|dreve|clos|quai|impasse|street|road|gare|station|metro|hotel|aeroport|airport|luchthaven|hopital|clinique)$/.test(m) || (m.length > 2 && !chiffre(m) && !VIDES.test(m) && nom.some(function (l) { return l.indexOf(m) === 0; })); }),
           autreLieu = function (connus) { return intact && A.some(function (m) { return !complement.test(m) && !VIDES.test(m) && !/^(?:pers|personnes?|persons?|personen|people|pax|passag(?:ers?|iers?)|passengers?|valises?|suitcases?|koffers?|bagages?|bags?|sacs?|tas|tassen|heures?|h|u|uur)$/.test(m) && !connus.some(function (l) { return l.indexOf(m) === 0 || (m.length > 3 && ecart(m, l) <= (m.length > 6 ? 2 : 1)); }); }); }, redit = A.some(function (m) { return m.length > 1 && !chiffre(m) && !VIDES.test(m) && !/^(?:rue|avenue|boulevard|chaussee|place|square|route|allee|chemin|dreve|clos|quai|impasse|street|road|saint|sainte)$/.test(m) && nom.indexOf(m) >= 0; });   
-        if (plat(v) === plat(page.base + page.ajout)) tape = adresse && ecritEntier(it.nom, morceaux((page.base + page.ajout).slice(ancien.length))) ? v : page.garde ? page.tape : meme2 && !it.localite ? propre : "";
-        else if (ancien && ancien.indexOf(v.trim()) === 0 && v.trim().length < ancien.length) tape = "";
+        if (plat(v) === plat(page.base + page.ajout)) tape = adresse && ecritEntier(nomsDe(it), morceaux((page.base + page.ajout).slice(ancien.length))) ? v : page.garde ? page.tape : meme2 && !it.localite ? propre : "";
+        else if (ancien && ancien.indexOf(v.trim()) === 0 && v.trim().length < ancien.length) tape = /\s\d+\s?[a-z]?$/i.test(v.trim()) && ecritEntier(nomsDe(it), morceaux(v)) ? v : "";   
         else if (adresse) { if (k >= 0 && !lien && !autreLieu(nom)) tape = v.slice(0, k) + page.ajout.replace(/\s*[,\u2014][^,\u2014]*$/, "") + fin; }   
+        else if (meme2 && k >= 0 && !fin.trim() && sansChiffres(propre) === sansChiffres(page.base) && !LIEN.test(nu(propre).split(nu(page.noms.join(" - "))).join(" "))) tape = propre;   
         else if (!lien && !redit && (meme2 || !ancien) && !nomme) tape = propre;   
         else if (!lien && ancien && propre.indexOf(ancien) === 0 && (k >= 0 || propre === v.replace(/[\s,—-]+$/, "")) && !autreLieu([]) && !redit) {
           var suite = propre.slice(ancien.length), no = /^[\da-z]/i.test(suite) && ancien.match(/\d+$/);   
           if (no) suite = no[0] + suite;
           if (/^\d/.test(suite)) suite = " " + suite;
-          if (it.maison) suite = suite.replace(/^[\s,]*\d+\s?(?:bis|ter|quater|[a-z])?(?![a-z0-9])/i, "");   
-          tape = voie || it.maison || /^\s*,\s*[^\s\d]/.test(suite) ? it.nom + suite : !A.length || (page.fixe && A.every(chiffre)) ? "" : v;
+          if (it.maison) suite = suite.replace(/^[\s,]*\d+\s?(?:bis|ter|quater|[a-z])?(?![a-z0-9\u00e0-\u00ff])/i, "");   
+          tape = voie && meme2 && !it.maison ? propre : voie || it.maison || /^\s*,\s*[^\s\d]/.test(suite) ? it.nom + suite : !A.length || (page.fixe && A.every(chiffre)) ? "" : v;
         }
         apres = tape === v && k >= 0 && morceaux(fin).length ? fin : ancien && !meme2 && (tape === v || adresse) && tape.indexOf(ancien) === 0 ? tape.slice(ancien.length) : tape;
       }
       var g = composer(tape, it, ville, route ? "route" : voie ? "place" : "", apres), rue = voie && (g.garde || (route && !/\d/.test(it.nom)));
-      page = { lieu: it.nom, nom: g.base.indexOf(it.nom) === 0 ? it.nom : "", base: g.base, ajout: g.ajout, garde: g.garde, tape: tape, fixe: !(it.localite || it.quai || it.epingle || /^aeroway/.test(it.type || "")) };
+      page = { noms: nomsDe(it), nom: g.base.indexOf(it.nom) === 0 ? it.nom : "", base: g.base, ajout: g.ajout, garde: g.garde, tape: tape, fixe: !(it.localite || it.quai || it.epingle || /^aeroway/.test(it.type || "")) };
       choisi = rue ? { rue: nu(g.base).trim(), ajout: nu(g.ajout), ville: nu(ville), cp: it.cp, coord: champCoord.value, numero: g.numero || !route } : null;
       input.dataset.voie = voie || it.maison ? g.base : "";
       
@@ -3047,13 +3076,16 @@ document.getElementById("y").textContent = new Date().getFullYear();
       var q = input.value.trim();
       clearTimeout(minuteur);
       if (q.length < 2) { fermer(); return; }
+      
+      if (chiffres(q) !== numeros && items.some(function (it) { return it.maison; })) fermer();
+      numeros = chiffres(q);
       var pins = epinglesPour(q);
       if (pins.length) afficher(pins);
       if (q.length < 3) return;
       minuteur = setTimeout(function () {
         var n = ++requete;
         chercher(q).then(function (res) {
-          if (n !== requete) return;
+          if (n !== requete || chiffres(input.value) !== chiffres(q)) return;
           var trouves = fusionner(pins, trier(res.features, q, res.rue));
           
           if (!trouves.length && suiteDeRue(choisi, input.value) !== null) { fermer(); return; }
